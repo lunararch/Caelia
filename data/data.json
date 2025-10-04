@@ -17,6 +17,57 @@
       "x": 0,
       "y": 0,
       "omschrijving": "Dit is het gelijkvloers"
+    },
+    {
+      "id": "0a35",
+      "naam": "Zolder",
+      "width": 800,
+      "height": 800,
+      "x": 0,
+      "y": 0,
+      "omschrijving": ""
+    }
+  ],
+  "kamers": [
+    {
+      "id": 1,
+      "naam": "Keuken",
+      "verdiepingId": "2",
+      "x": 100,
+      "y": 100,
+      "width": 300,
+      "height": 200,
+      "omschrijving": "Dit is de keuken"
+    },
+    {
+      "id": 2,
+      "naam": "Living",
+      "verdiepingId": "2",
+      "x": 300,
+      "y": 50,
+      "width": 200,
+      "height": 150,
+      "omschrijving": "Dit is de living"
+    },
+    {
+      "id": "c316",
+      "naam": "badkamer",
+      "verdiepingId": "cc89",
+      "x": 350,
+      "y": 200,
+      "width": 100,
+      "height": 400,
+      "omschrijving": "badkamer"
+    },
+    {
+      "id": "3559",
+      "naam": "badkamer",
+      "verdiepingId": "2",
+      "x": 100,
+      "y": 300,
+      "width": 250,
+      "height": 150,
+      "omschrijving": ""
     }
   ]
 }

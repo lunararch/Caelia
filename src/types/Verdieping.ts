@@ -1,5 +1,5 @@
 export interface Verdieping {
-  id: number;
+  id: string;
   naam: string;
   width: number;
   height: number;

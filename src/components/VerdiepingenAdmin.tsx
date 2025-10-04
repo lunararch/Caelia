@@ -6,6 +6,10 @@ const API_URL = 'http://localhost:3001/verdiepingen';
 
 type VerdiepingForm = Omit<Verdieping, 'id'>;
 
+interface VerdiepingenAdminProps {
+  onChange?: () => void;
+}
+
 const fetchVerdiepingen = async (): Promise<Verdieping[]> => {
   const res = await fetch(API_URL);
   return res.json();
@@ -29,11 +33,11 @@ const updateVerdieping = async (data: Verdieping): Promise<Verdieping> => {
   return res.json();
 };
 
-const deleteVerdieping = async (id: number): Promise<void> => {
+const deleteVerdieping = async (id: string): Promise<void> => {
   await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
 };
 
-export default function VerdiepingenAdmin() {
+export default function VerdiepingenAdmin({ onChange }: VerdiepingenAdminProps) {
   const queryClient = useQueryClient();
   const { data: verdiepingen, isLoading } = useQuery({
     queryKey: ['verdiepingen'],
@@ -42,17 +46,26 @@ export default function VerdiepingenAdmin() {
 
   const addMutation = useMutation({
     mutationFn: addVerdieping,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['verdiepingen'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['verdiepingen'] });
+      onChange?.();
+    },
   });
 
   const updateMutation = useMutation({
     mutationFn: updateVerdieping,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['verdiepingen'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['verdiepingen'] });
+      onChange?.();
+    },
   });
 
   const deleteMutation = useMutation({
     mutationFn: deleteVerdieping,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['verdiepingen'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['verdiepingen'] });
+      onChange?.();
+    },
   });
 
   // Form state
@@ -64,7 +77,7 @@ export default function VerdiepingenAdmin() {
     y: 0,
     omschrijving: ''
   });
-  const [editId, setEditId] = useState<number | null>(null);
+  const [editId, setEditId] = useState<string | null>(null);
 
   if (isLoading) return <div>Loading...</div>;
 
