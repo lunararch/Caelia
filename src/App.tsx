@@ -22,6 +22,7 @@ const MainApp: React.FC = () => {
   const [selectedVerdiepingId, setSelectedVerdiepingId] = useState<string | null>(null);
   const [verdiepingen, setVerdiepingen] = useState<Verdieping[]>([]);
 
+
   const refreshVerdiepingen = () => {
     fetchVerdiepingen().then(data => {
       setVerdiepingen(data);
