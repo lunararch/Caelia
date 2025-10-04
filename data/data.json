@@ -1,0 +1,22 @@
+{
+  "verdiepingen": [
+    {
+      "id": "1",
+      "naam": "Kelder",
+      "width": 800,
+      "height": 600,
+      "x": 0,
+      "y": 0,
+      "omschrijving": "Dit is de kelder"
+    },
+    {
+      "id": "2",
+      "naam": "Gelijkvloers",
+      "width": 1200,
+      "height": 800,
+      "x": 0,
+      "y": 0,
+      "omschrijving": "Dit is het gelijkvloers"
+    }
+  ]
+}
