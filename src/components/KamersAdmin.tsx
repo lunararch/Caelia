@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { type Kamer } from '../types/Kamer';
+import { Form, Input, InputNumber, Button, Card, Typography, message, Modal, Space, Divider } from 'antd';
 
 const API_URL = 'http://localhost:3001/kamers';
 
@@ -48,17 +49,26 @@ export default function KamersAdmin({ verdiepingId, verdiepingWidth, verdiepingH
 
   const addMutation = useMutation({
     mutationFn: addKamer,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['kamers', verdiepingId] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['kamers', verdiepingId] });
+      message.success('Kamer toegevoegd');
+    },
   });
 
   const updateMutation = useMutation({
     mutationFn: updateKamer,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['kamers', verdiepingId] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['kamers', verdiepingId] });
+      message.success('Kamer bijgewerkt');
+    },
   });
 
   const deleteMutation = useMutation({
     mutationFn: deleteKamer,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['kamers', verdiepingId] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['kamers', verdiepingId] });
+      message.success('Kamer verwijderd');
+    },
   });
 
   const [form, setForm] = useState<KamerForm>({
@@ -77,14 +87,18 @@ export default function KamersAdmin({ verdiepingId, verdiepingWidth, verdiepingH
 
   const [editId, setEditId] = useState<string | null>(null);
 
-  if (isLoading) return <div>Loading...</div>;
+  // Modal state
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalKamer, setModalKamer] = useState<Kamer | null>(null);
+
+  if (isLoading) return <Typography.Text>Loading...</Typography.Text>;
 
   return (
     <div>
-      <h3>Kamers beheren voor deze verdieping</h3>
-      <form
-        onSubmit={e => {
-          e.preventDefault();
+      <Typography.Title level={4}>Kamers beheren voor deze verdieping</Typography.Title>
+      <Form
+        layout="inline"
+        onFinish={() => {
           if (editId) {
             updateMutation.mutate({ id: editId, ...form });
             setEditId(null);
@@ -101,82 +115,148 @@ export default function KamersAdmin({ verdiepingId, verdiepingWidth, verdiepingH
             omschrijving: ''
           });
         }}
+        style={{ marginBottom: 16 }}
       >
-        <input
-          type="text"
-          placeholder="Naam"
-          value={form.naam}
-          required
-          onChange={e => setForm(f => ({ ...f, naam: e.target.value }))}
-        />
-        <input
-          type="number"
-          placeholder="X-coördinaat"
-          value={form.x}
-          required
-          min={0}
-          max={verdiepingWidth}
-          onChange={e => setForm(f => ({ ...f, x: Number(e.target.value) }))}
-        />
-        <input
-          type="number"
-          placeholder="Y-coördinaat"
-          value={form.y}
-          required
-          min={0}
-          max={verdiepingHeight}
-          onChange={e => setForm(f => ({ ...f, y: Number(e.target.value) }))}
-        />
-        <input
-          type="number"
-          placeholder="Breedte"
-          value={form.width}
-          required
-          min={1}
-          max={verdiepingWidth}
-          onChange={e => setForm(f => ({ ...f, width: Number(e.target.value) }))}
-        />
-        <input
-          type="number"
-          placeholder="Hoogte"
-          value={form.height}
-          required
-          min={1}
-          max={verdiepingHeight}
-          onChange={e => setForm(f => ({ ...f, height: Number(e.target.value) }))}
-        />
-        <input
-          type="text"
-          placeholder="Omschrijving"
-          value={form.omschrijving}
-          onChange={e => setForm(f => ({ ...f, omschrijving: e.target.value }))}
-        />
-        <button type="submit">{editId ? 'Opslaan' : 'Toevoegen'}</button>
-        {editId && <button type="button" onClick={() => setEditId(null)}>Annuleren</button>}
-      </form>
-      <ul>
+        <Form.Item>
+          <Input
+            placeholder="Naam"
+            value={form.naam}
+            required
+            onChange={e => setForm(f => ({ ...f, naam: e.target.value }))}
+          />
+        </Form.Item>
+        <Form.Item>
+          <InputNumber
+            placeholder="X"
+            value={form.x}
+            min={0}
+            max={verdiepingWidth}
+            onChange={value => setForm(f => ({ ...f, x: value ?? 0 }))}
+          />
+        </Form.Item>
+        <Form.Item>
+          <InputNumber
+            placeholder="Y"
+            value={form.y}
+            min={0}
+            max={verdiepingHeight}
+            onChange={value => setForm(f => ({ ...f, y: value ?? 0 }))}
+          />
+        </Form.Item>
+        <Form.Item>
+          <InputNumber
+            placeholder="Breedte"
+            value={form.width}
+            min={1}
+            max={verdiepingWidth}
+            onChange={value => setForm(f => ({ ...f, width: value ?? 100 }))}
+          />
+        </Form.Item>
+        <Form.Item>
+          <InputNumber
+            placeholder="Hoogte"
+            value={form.height}
+            min={1}
+            max={verdiepingHeight}
+            onChange={value => setForm(f => ({ ...f, height: value ?? 100 }))}
+          />
+        </Form.Item>
+        <Form.Item>
+          <Input
+            placeholder="Omschrijving"
+            value={form.omschrijving}
+            onChange={e => setForm(f => ({ ...f, omschrijving: e.target.value }))}
+          />
+        </Form.Item>
+        <Form.Item>
+          <Space>
+            <Button type="primary" htmlType="submit">
+              {editId ? 'Opslaan' : 'Toevoegen'}
+            </Button>
+            {editId && (
+              <Button onClick={() => setEditId(null)}>Annuleren</Button>
+            )}
+          </Space>
+        </Form.Item>
+      </Form>
+      <Divider />
+      <div style={{
+        display: 'flex',
+        gap: 16,
+        overflowX: 'auto',
+        padding: '16px 0'
+      }}>
         {kamers?.map(k => (
-          <li key={k.id}>
-            <strong>{k.naam}</strong> ({k.width} x {k.height})<br />
-            Positie: ({k.x}, {k.y})<br />
-            Omschrijving: {k.omschrijving}
-            <button onClick={() => {
-              setForm({
-                naam: k.naam,
-                verdiepingId,
-                x: k.x,
-                y: k.y,
-                width: k.width,
-                height: k.height,
-                omschrijving: k.omschrijving || ''
-              });
-              setEditId(k.id);
-            }}>Bewerken</button>
-            <button onClick={() => deleteMutation.mutate(k.id)}>Verwijderen</button>
-          </li>
+          <Card
+            key={k.id}
+            hoverable
+            style={{ minWidth: 250, cursor: 'pointer' }}
+            onClick={() => {
+              setModalKamer(k);
+              setModalOpen(true);
+            }}
+            title={k.naam}
+          >
+            <Space direction="vertical">
+              <span>Afmetingen: {k.width} x {k.height}</span>
+              <span>Positie: ({k.x}, {k.y})</span>
+              <span>Omschrijving: {k.omschrijving}</span>
+            </Space>
+          </Card>
         ))}
-      </ul>
-      <h4>Grondplan (bovenaanzicht)</h4>
+      </div>
+      <Modal
+        open={modalOpen}
+        title={modalKamer?.naam}
+        onCancel={() => setModalOpen(false)}
+        footer={[
+          <Button
+            key="edit"
+            onClick={() => {
+              if (modalKamer) {
+                setForm({
+                  naam: modalKamer.naam,
+                  verdiepingId,
+                  x: modalKamer.x,
+                  y: modalKamer.y,
+                  width: modalKamer.width,
+                  height: modalKamer.height,
+                  omschrijving: modalKamer.omschrijving || ''
+                });
+                setEditId(modalKamer.id);
+                setModalOpen(false);
+              }
+            }}
+          >
+            Bewerken
+          </Button>,
+          <Button
+            key="delete"
+            danger
+            onClick={() => {
+              if (modalKamer) {
+                deleteMutation.mutate(modalKamer.id);
+                setModalOpen(false);
+              }
+            }}
+          >
+            Verwijderen
+          </Button>,
+          <Button key="close" onClick={() => setModalOpen(false)}>
+            Sluiten
+          </Button>
+        ]}
+      >
+        {modalKamer && (
+          <Space direction="vertical">
+            <Typography.Text><strong>Afmetingen:</strong> {modalKamer.width} x {modalKamer.height}</Typography.Text>
+            <Typography.Text><strong>Positie:</strong> ({modalKamer.x}, {modalKamer.y})</Typography.Text>
+            <Typography.Text><strong>Omschrijving:</strong> {modalKamer.omschrijving}</Typography.Text>
+          </Space>
+        )}
+      </Modal>
+      <Divider />
+      <Typography.Title level={5}>Grondplan (bovenaanzicht)</Typography.Title>
       <svg width={verdiepingWidth} height={verdiepingHeight} style={{ border: '1px solid #ccc' }}>
         {kamers?.map(k => (
           <rect

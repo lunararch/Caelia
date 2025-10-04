@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { type Verdieping } from '../types/Verdieping';
+import { Form, Input, InputNumber, Button, Card, Typography, message, Modal, Row, Space } from 'antd';
 
 const API_URL = 'http://localhost:3001/verdiepingen';
 
@@ -49,6 +50,7 @@ export default function VerdiepingenAdmin({ onChange }: VerdiepingenAdminProps) 
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['verdiepingen'] });
       onChange?.();
+      message.success('Verdieping toegevoegd');
     },
   });
 
@@ -57,6 +59,7 @@ export default function VerdiepingenAdmin({ onChange }: VerdiepingenAdminProps) 
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['verdiepingen'] });
       onChange?.();
+      message.success('Verdieping bijgewerkt');
     },
   });
 
@@ -65,10 +68,10 @@ export default function VerdiepingenAdmin({ onChange }: VerdiepingenAdminProps) 
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['verdiepingen'] });
       onChange?.();
+      message.success('Verdieping verwijderd');
     },
   });
 
-  // Form state
   const [form, setForm] = useState<VerdiepingForm>({
     naam: '',
     width: 0,
@@ -79,14 +82,18 @@ export default function VerdiepingenAdmin({ onChange }: VerdiepingenAdminProps) 
   });
   const [editId, setEditId] = useState<string | null>(null);
 
-  if (isLoading) return <div>Loading...</div>;
+  // Modal state
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalVerdieping, setModalVerdieping] = useState<Verdieping | null>(null);
+
+  if (isLoading) return <Typography.Text>Loading...</Typography.Text>;
 
   return (
     <div>
-      <h2>Verdiepingen beheren</h2>
-      <form
-        onSubmit={e => {
-          e.preventDefault();
+      <Typography.Title level={4}>Verdiepingen beheren</Typography.Title>
+      <Form
+        layout="inline"
+        onFinish={() => {
           if (editId) {
             updateMutation.mutate({ id: editId, ...form });
             setEditId(null);
@@ -102,72 +109,140 @@ export default function VerdiepingenAdmin({ onChange }: VerdiepingenAdminProps) 
             omschrijving: ''
           });
         }}
+        style={{ marginBottom: 16 }}
       >
-        <input
-          type="text"
-          placeholder="Naam"
-          value={form.naam}
-          required
-          onChange={e => setForm(f => ({ ...f, naam: e.target.value }))}
-        />
-        <input
-          type="number"
-          placeholder="Breedte"
-          value={form.width}
-          required
-          onChange={e => setForm(f => ({ ...f, width: Number(e.target.value) }))}
-        />
-        <input
-          type="number"
-          placeholder="Hoogte"
-          value={form.height}
-          required
-          onChange={e => setForm(f => ({ ...f, height: Number(e.target.value) }))}
-        />
-        <input
-          type="number"
-          placeholder="X-coördinaat"
-          value={form.x}
-          required
-          onChange={e => setForm(f => ({ ...f, x: Number(e.target.value) }))}
-        />
-        <input
-          type="number"
-          placeholder="Y-coördinaat"
-          value={form.y}
-          required
-          onChange={e => setForm(f => ({ ...f, y: Number(e.target.value) }))}
-        />
-        <input
-          type="text"
-          placeholder="Omschrijving"
-          value={form.omschrijving}
-          onChange={e => setForm(f => ({ ...f, omschrijving: e.target.value }))}
-        />
-        <button type="submit">{editId ? 'Opslaan' : 'Toevoegen'}</button>
-        {editId && <button type="button" onClick={() => setEditId(null)}>Annuleren</button>}
-      </form>
-      <ul>
+        <Form.Item>
+          <Input
+            placeholder="Naam"
+            value={form.naam}
+            required
+            onChange={e => setForm(f => ({ ...f, naam: e.target.value }))}
+          />
+        </Form.Item>
+        <Form.Item>
+          <InputNumber
+            placeholder="Breedte"
+            value={form.width}
+            min={0}
+            onChange={value => setForm(f => ({ ...f, width: value ?? 0 }))}
+          />
+        </Form.Item>
+        <Form.Item>
+          <InputNumber
+            placeholder="Hoogte"
+            value={form.height}
+            min={0}
+            onChange={value => setForm(f => ({ ...f, height: value ?? 0 }))}
+          />
+        </Form.Item>
+        <Form.Item>
+          <InputNumber
+            placeholder="X"
+            value={form.x}
+            min={0}
+            onChange={value => setForm(f => ({ ...f, x: value ?? 0 }))}
+          />
+        </Form.Item>
+        <Form.Item>
+          <InputNumber
+            placeholder="Y"
+            value={form.y}
+            min={0}
+            onChange={value => setForm(f => ({ ...f, y: value ?? 0 }))}
+          />
+        </Form.Item>
+        <Form.Item>
+          <Input
+            placeholder="Omschrijving"
+            value={form.omschrijving}
+            onChange={e => setForm(f => ({ ...f, omschrijving: e.target.value }))}
+          />
+        </Form.Item>
+        <Form.Item>
+          <Space>
+            <Button type="primary" htmlType="submit">
+              {editId ? 'Opslaan' : 'Toevoegen'}
+            </Button>
+            {editId && (
+              <Button onClick={() => setEditId(null)}>Annuleren</Button>
+            )}
+          </Space>
+        </Form.Item>
+      </Form>
+      <div style={{
+        display: 'flex',
+        gap: 16,
+        overflowX: 'auto',
+        padding: '16px 0'
+      }}>
         {verdiepingen?.map(v => (
-          <li key={v.id}>
-            <strong>{v.naam}</strong> ({v.width} x {v.height})<br />
-            Positie: ({v.x}, {v.y})<br />
-            Omschrijving: {v.omschrijving}
-            <button onClick={() => {
-              setForm({
-                naam: v.naam,
-                width: v.width,
-                height: v.height,
-                x: v.x,
-                y: v.y,
-                omschrijving: v.omschrijving || ''
-              });
-              setEditId(v.id);
-            }}>Bewerken</button>
-            <button onClick={() => deleteMutation.mutate(v.id)}>Verwijderen</button>
-          </li>
+          <Card
+            key={v.id}
+            hoverable
+            style={{ minWidth: 250, cursor: 'pointer' }}
+            onClick={() => {
+              setModalVerdieping(v);
+              setModalOpen(true);
+            }}
+            title={v.naam}
+          >
+            <Space direction="vertical">
+              <span>Afmetingen: {v.width} x {v.height}</span>
+              <span>Positie: ({v.x}, {v.y})</span>
+              <span>Omschrijving: {v.omschrijving}</span>
+            </Space>
+          </Card>
         ))}
-      </ul>
+      </div>
+      <Modal
+        open={modalOpen}
+        title={modalVerdieping?.naam}
+        onCancel={() => setModalOpen(false)}
+        footer={[
+          <Button
+            key="edit"
+            onClick={() => {
+              if (modalVerdieping) {
+                setForm({
+                  naam: modalVerdieping.naam,
+                  width: modalVerdieping.width,
+                  height: modalVerdieping.height,
+                  x: modalVerdieping.x,
+                  y: modalVerdieping.y,
+                  omschrijving: modalVerdieping.omschrijving || ''
+                });
+                setEditId(modalVerdieping.id);
+                setModalOpen(false);
+              }
+            }}
+          >
+            Bewerken
+          </Button>,
+          <Button
+            key="delete"
+            danger
+            onClick={() => {
+              if (modalVerdieping) {
+                deleteMutation.mutate(modalVerdieping.id);
+                setModalOpen(false);
+              }
+            }}
+          >
+            Verwijderen
+          </Button>,
+          <Button key="close" onClick={() => setModalOpen(false)}>
+            Sluiten
+          </Button>
+        ]}
+      >
+        {modalVerdieping && (
+          <Space direction="vertical">
+            <Typography.Text><strong>Afmetingen:</strong> {modalVerdieping.width} x {modalVerdieping.height}</Typography.Text>
+            <Typography.Text><strong>Positie:</strong> ({modalVerdieping.x}, {modalVerdieping.y})</Typography.Text>
+            <Typography.Text><strong>Omschrijving:</strong> {modalVerdieping.omschrijving}</Typography.Text>
+          </Space>
+        )}
+      </Modal>
     </div>
   );
 }

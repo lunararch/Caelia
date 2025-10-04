@@ -1,5 +1,6 @@
 import React from 'react';
 import { useUser } from '../context/UserContext';
+import { Space, Typography, Button } from 'antd';
 
 const UserBar: React.FC = () => {
   const { user, logout } = useUser();
@@ -7,14 +8,14 @@ const UserBar: React.FC = () => {
   if (!user) return null;
 
   return (
-    <div style={{ background: '#eee', padding: '8px', marginBottom: '16px' }}>
-      <span>
+    <Space style={{ float: 'right', marginTop: 16 }}>
+      <Typography.Text>
         Ingelogd als: <strong>{user.username}</strong> ({user.role})
-      </span>
-      <button style={{ marginLeft: '16px' }} onClick={logout}>
+      </Typography.Text>
+      <Button type="default" onClick={logout}>
         Uitloggen
-      </button>
-    </div>
+      </Button>
+    </Space>
   );
 };
 
