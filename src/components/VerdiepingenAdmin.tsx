@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { type Verdieping } from '../types/Verdieping';
-import { Form, Input, InputNumber, Button, Card, Typography, message, Modal, Row, Space } from 'antd';
+import { Form, Input, InputNumber, Button, Card, Typography, message, Modal, Space } from 'antd';
+import { MoreOutlined } from '@ant-design/icons';
 
 const API_URL = 'http://localhost:3001/verdiepingen';
 
@@ -9,6 +10,7 @@ type VerdiepingForm = Omit<Verdieping, 'id'>;
 
 interface VerdiepingenAdminProps {
   onChange?: () => void;
+  onSelect?: (verdieping: Verdieping) => void;
 }
 
 const fetchVerdiepingen = async (): Promise<Verdieping[]> => {
@@ -38,7 +40,7 @@ const deleteVerdieping = async (id: string): Promise<void> => {
   await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
 };
 
-export default function VerdiepingenAdmin({ onChange }: VerdiepingenAdminProps) {
+export default function VerdiepingenAdmin({ onChange, onSelect }: VerdiepingenAdminProps) {
   const queryClient = useQueryClient();
   const { data: verdiepingen, isLoading } = useQuery({
     queryKey: ['verdiepingen'],
@@ -180,17 +182,30 @@ export default function VerdiepingenAdmin({ onChange }: VerdiepingenAdminProps) 
             key={v.id}
             hoverable
             style={{ minWidth: 250, cursor: 'pointer' }}
+            styles={{ body: {display: 'none'}}}
             onClick={() => {
-              setModalVerdieping(v);
-              setModalOpen(true);
+              if (typeof onSelect === 'function') onSelect(v);
             }}
-            title={v.naam}
+            title={
+              <Space style={{ justifyContent: 'space-between', display: 'flex', width: '100%' }}>
+                <span>{v.naam}</span>
+                <Button
+                  type="text"
+                  icon={<MoreOutlined />}
+                  onClick={e => {
+                    e.stopPropagation();
+                    setModalVerdieping(v);
+                    setModalOpen(true);
+                  }}
+                />
+              </Space>
+            }
           >
-            <Space direction="vertical">
+            {/* <Space direction="vertical">
               <span>Afmetingen: {v.width} x {v.height}</span>
               <span>Positie: ({v.x}, {v.y})</span>
               <span>Omschrijving: {v.omschrijving}</span>
-            </Space>
+            </Space> */}
           </Card>
         ))}
       </div>

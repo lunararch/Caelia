@@ -5,7 +5,7 @@ import UserBar from './components/UserBar';
 import VerdiepingenAdmin from './components/VerdiepingenAdmin';
 import KamersAdmin from './components/KamersAdmin';
 import { type Verdieping } from './types/Verdieping';
-import { Layout, Typography, Select, Card, Space } from 'antd';
+import { Layout, Typography, Card, Space } from 'antd';
 
 const { Header, Content } = Layout;
 const { Title } = Typography;
@@ -39,6 +39,10 @@ const MainApp: React.FC = () => {
     refreshVerdiepingen();
   };
 
+  const handleSelectVerdieping = (verdieping: Verdieping) => {
+    setSelectedVerdiepingId(verdieping.id);
+  };
+
   const selectedVerdieping = verdiepingen.find(v => v.id === selectedVerdiepingId) ?? null;
 
   if (!user) return <LoginScreen />;
@@ -53,9 +57,9 @@ const MainApp: React.FC = () => {
         {user.role === 'admin' ? (
           <Space direction="vertical" size="large" style={{ width: '100%' }}>
             <Card>
-              <VerdiepingenAdmin onChange={handleVerdiepingenChanged} />
+              <VerdiepingenAdmin onChange={handleVerdiepingenChanged} onSelect={handleSelectVerdieping} />
             </Card>
-            <Card>
+            {/* <Card>
               <Title level={4}>Kies een verdieping:</Title>
               <Select
                 style={{ width: 300 }}
@@ -68,7 +72,7 @@ const MainApp: React.FC = () => {
                   <Select.Option key={v.id} value={v.id}>{v.naam}</Select.Option>
                 ))}
               </Select>
-            </Card>
+            </Card> */}
             {selectedVerdieping && (
               <Card title={`Kamers op ${selectedVerdieping.naam}`}>
                 <KamersAdmin
