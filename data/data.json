@@ -69,5 +69,77 @@
       "height": 250,
       "omschrijving": "Kinderkamer 1"
     }
+  ],
+  "controls": [
+    {
+      "id": "c1",
+      "naam": "Licht zithoek",
+      "type": "licht",
+      "upc": "1234567890123",
+      "kamerId": "2",
+      "x": 120,
+      "y": 80,
+      "omschrijving": "LED spot",
+      "defaultWaarde": {
+        "on_off": "off",
+        "brightness": 100
+      },
+      "waarde": {
+        "on_off": "off",
+        "brightness": 100
+      }
+    },
+    {
+      "id": "c3",
+      "naam": "Thermostaat",
+      "type": "thermostaat",
+      "upc": "1234567890125",
+      "kamerId": "1",
+      "x": 200,
+      "y": 50,
+      "omschrijving": "",
+      "defaultWaarde": {
+        "temperature_setpoint_cool": 22,
+        "system_mode": "off"
+      },
+      "waarde": {
+        "temperature_setpoint_cool": 22,
+        "system_mode": "off"
+      }
+    },
+    {
+      "id": "faa6",
+      "naam": "test",
+      "type": "audio",
+      "upc": "4567832587638",
+      "kamerId": "3559",
+      "x": 0,
+      "y": 0,
+      "defaultWaarde": {
+        "volume": 21,
+        "playlist": "rock"
+      },
+      "waarde": {
+        "volume": 21,
+        "playlist": "rock"
+      }
+    },
+    {
+      "id": "5906",
+      "naam": "test",
+      "type": "audio",
+      "upc": "4567832587638",
+      "kamerId": "3559",
+      "x": 0,
+      "y": 0,
+      "defaultWaarde": {
+        "volume": 20,
+        "playlist": "classic"
+      },
+      "waarde": {
+        "volume": 20,
+        "playlist": "classic"
+      }
+    }
   ]
 }

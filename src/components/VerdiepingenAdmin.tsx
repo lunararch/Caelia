@@ -113,7 +113,7 @@ export default function VerdiepingenAdmin({ onChange, onSelect }: VerdiepingenAd
         }}
         style={{ marginBottom: 16 }}
       >
-        <Form.Item>
+        <Form.Item label="Naam">
           <Input
             placeholder="Naam"
             value={form.naam}
@@ -121,7 +121,7 @@ export default function VerdiepingenAdmin({ onChange, onSelect }: VerdiepingenAd
             onChange={e => setForm(f => ({ ...f, naam: e.target.value }))}
           />
         </Form.Item>
-        <Form.Item>
+        <Form.Item label="Breedte">
           <InputNumber
             placeholder="Breedte"
             value={form.width}
@@ -129,7 +129,7 @@ export default function VerdiepingenAdmin({ onChange, onSelect }: VerdiepingenAd
             onChange={value => setForm(f => ({ ...f, width: value ?? 0 }))}
           />
         </Form.Item>
-        <Form.Item>
+        <Form.Item label="Hoogte">
           <InputNumber
             placeholder="Hoogte"
             value={form.height}
@@ -137,7 +137,7 @@ export default function VerdiepingenAdmin({ onChange, onSelect }: VerdiepingenAd
             onChange={value => setForm(f => ({ ...f, height: value ?? 0 }))}
           />
         </Form.Item>
-        <Form.Item>
+        {/* <Form.Item label="Positie (X)">
           <InputNumber
             placeholder="X"
             value={form.x}
@@ -145,15 +145,15 @@ export default function VerdiepingenAdmin({ onChange, onSelect }: VerdiepingenAd
             onChange={value => setForm(f => ({ ...f, x: value ?? 0 }))}
           />
         </Form.Item>
-        <Form.Item>
+        <Form.Item label="Positie (Y)">
           <InputNumber
             placeholder="Y"
             value={form.y}
             min={0}
             onChange={value => setForm(f => ({ ...f, y: value ?? 0 }))}
           />
-        </Form.Item>
-        <Form.Item>
+        </Form.Item> */}
+        <Form.Item label="Omschrijving">
           <Input
             placeholder="Omschrijving"
             value={form.omschrijving}
@@ -253,7 +253,7 @@ export default function VerdiepingenAdmin({ onChange, onSelect }: VerdiepingenAd
         {modalVerdieping && (
           <Space direction="vertical">
             <Typography.Text><strong>Afmetingen:</strong> {modalVerdieping.width} x {modalVerdieping.height}</Typography.Text>
-            <Typography.Text><strong>Positie:</strong> ({modalVerdieping.x}, {modalVerdieping.y})</Typography.Text>
+            {/* <Typography.Text><strong>Positie:</strong> ({modalVerdieping.x}, {modalVerdieping.y})</Typography.Text> */}
             <Typography.Text><strong>Omschrijving:</strong> {modalVerdieping.omschrijving}</Typography.Text>
           </Space>
         )}

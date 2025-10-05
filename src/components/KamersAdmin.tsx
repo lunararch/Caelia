@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { type Kamer } from '../types/Kamer';
 import { Form, Input, InputNumber, Button, Card, Typography, message, Modal, Space, Divider } from 'antd';
+import { type Kamer } from '../types/Kamer';
+import ControlsAdmin from './ControlsAdmin'
 
 const API_URL = 'http://localhost:3001/kamers';
 
@@ -117,7 +118,7 @@ export default function KamersAdmin({ verdiepingId, verdiepingWidth, verdiepingH
         }}
         style={{ marginBottom: 16 }}
       >
-        <Form.Item>
+        <Form.Item label="Naam">
           <Input
             placeholder="Naam"
             value={form.naam}
@@ -125,25 +126,7 @@ export default function KamersAdmin({ verdiepingId, verdiepingWidth, verdiepingH
             onChange={e => setForm(f => ({ ...f, naam: e.target.value }))}
           />
         </Form.Item>
-        <Form.Item>
-          <InputNumber
-            placeholder="X"
-            value={form.x}
-            min={0}
-            max={verdiepingWidth}
-            onChange={value => setForm(f => ({ ...f, x: value ?? 0 }))}
-          />
-        </Form.Item>
-        <Form.Item>
-          <InputNumber
-            placeholder="Y"
-            value={form.y}
-            min={0}
-            max={verdiepingHeight}
-            onChange={value => setForm(f => ({ ...f, y: value ?? 0 }))}
-          />
-        </Form.Item>
-        <Form.Item>
+        <Form.Item label="Breedte">
           <InputNumber
             placeholder="Breedte"
             value={form.width}
@@ -152,7 +135,7 @@ export default function KamersAdmin({ verdiepingId, verdiepingWidth, verdiepingH
             onChange={value => setForm(f => ({ ...f, width: value ?? 100 }))}
           />
         </Form.Item>
-        <Form.Item>
+        <Form.Item label="Hoogte">
           <InputNumber
             placeholder="Hoogte"
             value={form.height}
@@ -161,7 +144,25 @@ export default function KamersAdmin({ verdiepingId, verdiepingWidth, verdiepingH
             onChange={value => setForm(f => ({ ...f, height: value ?? 100 }))}
           />
         </Form.Item>
-        <Form.Item>
+        <Form.Item label="Positie (X)">
+          <InputNumber
+            placeholder="X"
+            value={form.x}
+            min={0}
+            max={verdiepingWidth}
+            onChange={value => setForm(f => ({ ...f, x: value ?? 0 }))}
+          />
+        </Form.Item>
+        <Form.Item label="Positie (Y)">
+          <InputNumber
+            placeholder="Y"
+            value={form.y}
+            min={0}
+            max={verdiepingHeight}
+            onChange={value => setForm(f => ({ ...f, y: value ?? 0 }))}
+          />
+        </Form.Item>
+        <Form.Item label="Omschrijving">
           <Input
             placeholder="Omschrijving"
             value={form.omschrijving}
@@ -201,6 +202,8 @@ export default function KamersAdmin({ verdiepingId, verdiepingWidth, verdiepingH
               <span>Afmetingen: {k.width} x {k.height}</span>
               <span>Positie: ({k.x}, {k.y})</span>
               <span>Omschrijving: {k.omschrijving}</span>
+              {/* <Divider/>
+              <ControlsAdmin kamerId={k.id} /> */}
             </Space>
           </Card>
         ))}
@@ -252,6 +255,8 @@ export default function KamersAdmin({ verdiepingId, verdiepingWidth, verdiepingH
             <Typography.Text><strong>Afmetingen:</strong> {modalKamer.width} x {modalKamer.height}</Typography.Text>
             <Typography.Text><strong>Positie:</strong> ({modalKamer.x}, {modalKamer.y})</Typography.Text>
             <Typography.Text><strong>Omschrijving:</strong> {modalKamer.omschrijving}</Typography.Text>
+            <Divider />
+            <ControlsAdmin kamerId={modalKamer.id} />
           </Space>
         )}
       </Modal>
