@@ -1,112 +1,68 @@
-import { useState, useEffect } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Form, Input, InputNumber, Button, Card, Typography, message, Modal, Space, Divider } from 'antd';
-import { type Kamer } from '../types/Kamer';
-import ControlsAdmin from './ControlsAdmin'
+import { useState, useEffect } from 'react'
+import { useKamers, useAddKamer, useUpdateKamer, useDeleteKamer } from '../hooks/useKamers.ts'
+import { type Kamer } from '../model/kamer.ts'
+import {
+    Box,
+    Button,
+    Card,
+    CardHeader,
+    CircularProgress,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    IconButton,
+    Stack,
+    TextField,
+    Typography,
+    Alert,
+    Divider
+} from '@mui/material'
+import MoreVertIcon from '@mui/icons-material/MoreVert'
+import ControlsAdmin from './ControlsAdmin.tsx'
 
-const API_URL = 'http://localhost:3001/kamers';
-
-type KamerForm = Omit<Kamer, 'id'>;
+type KamerForm = Omit<Kamer, 'id'>
 
 interface KamersAdminProps {
-  verdiepingId: string;
-  verdiepingWidth: number;
-  verdiepingHeight: number;
+    verdiepingId: string
+    verdiepingWidth: number
+    verdiepingHeight: number
 }
 
-const fetchKamers = async (verdiepingId: string): Promise<Kamer[]> => {
-  const res = await fetch(`${API_URL}?verdiepingId=${verdiepingId}`);
-  return res.json();
-};
-
-const addKamer = async (data: KamerForm): Promise<Kamer> => {
-  const res = await fetch(API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  });
-  return res.json();
-};
-
-const updateKamer = async (data: Kamer): Promise<Kamer> => {
-  const res = await fetch(`${API_URL}/${data.id}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  });
-  return res.json();
-};
-
-const deleteKamer = async (id: string): Promise<void> => {
-  await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
-};
-
 export default function KamersAdmin({ verdiepingId, verdiepingWidth, verdiepingHeight }: KamersAdminProps) {
-  const queryClient = useQueryClient();
-  const { data: kamers, isLoading } = useQuery({
-    queryKey: ['kamers', verdiepingId],
-    queryFn: () => fetchKamers(verdiepingId),
-  });
+    const { kamers, isLoading, isError } = useKamers(verdiepingId)
+    const { addKamer } = useAddKamer()
+    const { updateKamer } = useUpdateKamer()
+    const { deleteKamer } = useDeleteKamer()
 
-  const addMutation = useMutation({
-    mutationFn: addKamer,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['kamers', verdiepingId] });
-      message.success('Kamer toegevoegd');
-    },
-  });
+    const [form, setForm] = useState<KamerForm>({
+        naam: '',
+        verdiepingId,
+        x: 0,
+        y: 0,
+        width: 100,
+        height: 100,
+        omschrijving: ''
+    })
 
-  const updateMutation = useMutation({
-    mutationFn: updateKamer,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['kamers', verdiepingId] });
-      message.success('Kamer bijgewerkt');
-    },
-  });
+    useEffect(() => {
+        setForm(f => ({ ...f, verdiepingId }))
+    }, [verdiepingId])
 
-  const deleteMutation = useMutation({
-    mutationFn: deleteKamer,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['kamers', verdiepingId] });
-      message.success('Kamer verwijderd');
-    },
-  });
+    const [editId, setEditId] = useState<string | null>(null)
+    const [modalOpen, setModalOpen] = useState(false)
+    const [modalKamer, setModalKamer] = useState<Kamer | null>(null)
+    const [selectedKamer, setSelectedKamer] = useState<Kamer | null>(null)
 
-  const [form, setForm] = useState<KamerForm>({
-    naam: '',
-    verdiepingId,
-    x: 0,
-    y: 0,
-    width: 100,
-    height: 100,
-    omschrijving: ''
-  });
-
-  useEffect(() => {
-    setForm(f => ({ ...f, verdiepingId }));
-  }, [verdiepingId]);
-
-  const [editId, setEditId] = useState<string | null>(null);
-
-  // Modal state
-  const [modalOpen, setModalOpen] = useState(false);
-  const [modalKamer, setModalKamer] = useState<Kamer | null>(null);
-
-  if (isLoading) return <Typography.Text>Loading...</Typography.Text>;
-
-  return (
-    <div>
-      <Typography.Title level={4}>Kamers beheren voor deze verdieping</Typography.Title>
-      <Form
-        layout="inline"
-        onFinish={() => {
-          if (editId) {
-            updateMutation.mutate({ id: editId, ...form });
-            setEditId(null);
-          } else {
-            addMutation.mutate(form);
-          }
-          setForm({
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault()
+        if (editId) {
+            updateKamer({ id: editId, ...form })
+            setEditId(null)
+        } else {
+            addKamer(form)
+        }
+        setForm({
             naam: '',
             verdiepingId,
             x: 0,
@@ -114,169 +70,167 @@ export default function KamersAdmin({ verdiepingId, verdiepingWidth, verdiepingH
             width: 100,
             height: 100,
             omschrijving: ''
-          });
-        }}
-        style={{ marginBottom: 16 }}
-      >
-        <Form.Item label="Naam">
-          <Input
-            placeholder="Naam"
-            value={form.naam}
-            required
-            onChange={e => setForm(f => ({ ...f, naam: e.target.value }))}
-          />
-        </Form.Item>
-        <Form.Item label="Breedte">
-          <InputNumber
-            placeholder="Breedte"
-            value={form.width}
-            min={1}
-            max={verdiepingWidth}
-            onChange={value => setForm(f => ({ ...f, width: value ?? 100 }))}
-          />
-        </Form.Item>
-        <Form.Item label="Hoogte">
-          <InputNumber
-            placeholder="Hoogte"
-            value={form.height}
-            min={1}
-            max={verdiepingHeight}
-            onChange={value => setForm(f => ({ ...f, height: value ?? 100 }))}
-          />
-        </Form.Item>
-        <Form.Item label="Positie (X)">
-          <InputNumber
-            placeholder="X"
-            value={form.x}
-            min={0}
-            max={verdiepingWidth}
-            onChange={value => setForm(f => ({ ...f, x: value ?? 0 }))}
-          />
-        </Form.Item>
-        <Form.Item label="Positie (Y)">
-          <InputNumber
-            placeholder="Y"
-            value={form.y}
-            min={0}
-            max={verdiepingHeight}
-            onChange={value => setForm(f => ({ ...f, y: value ?? 0 }))}
-          />
-        </Form.Item>
-        <Form.Item label="Omschrijving">
-          <Input
-            placeholder="Omschrijving"
-            value={form.omschrijving}
-            onChange={e => setForm(f => ({ ...f, omschrijving: e.target.value }))}
-          />
-        </Form.Item>
-        <Form.Item>
-          <Space>
-            <Button type="primary" htmlType="submit">
-              {editId ? 'Opslaan' : 'Toevoegen'}
-            </Button>
-            {editId && (
-              <Button onClick={() => setEditId(null)}>Annuleren</Button>
+        })
+    }
+
+    if (isLoading) return <CircularProgress />
+    if (isError) return <Alert severity="error">Error loading kamers</Alert>
+
+    return (
+        <Box>
+            <Typography variant="h5" gutterBottom>
+                Kamers beheren voor deze verdieping
+            </Typography>
+            <Box component="form" onSubmit={handleSubmit} mb={3}>
+                <Stack spacing={2}>
+                    <TextField
+                        label="Naam"
+                        value={form.naam}
+                        onChange={e => setForm(f => ({ ...f, naam: e.target.value }))}
+                        required
+                        fullWidth
+                    />
+                    <Stack direction="row" spacing={2}>
+                        <TextField
+                            label="X"
+                            type="number"
+                            value={form.x}
+                            onChange={e => setForm(f => ({ ...f, x: Number(e.target.value) }))}
+                            inputProps={{ min: 0, max: verdiepingWidth }}
+                            fullWidth
+                        />
+                        <TextField
+                            label="Y"
+                            type="number"
+                            value={form.y}
+                            onChange={e => setForm(f => ({ ...f, y: Number(e.target.value) }))}
+                            inputProps={{ min: 0, max: verdiepingHeight }}
+                            fullWidth
+                        />
+                    </Stack>
+                    <Stack direction="row" spacing={2}>
+                        <TextField
+                            label="Breedte"
+                            type="number"
+                            value={form.width}
+                            onChange={e => setForm(f => ({ ...f, width: Number(e.target.value) }))}
+                            inputProps={{ min: 0 }}
+                            fullWidth
+                        />
+                        <TextField
+                            label="Hoogte"
+                            type="number"
+                            value={form.height}
+                            onChange={e => setForm(f => ({ ...f, height: Number(e.target.value) }))}
+                            inputProps={{ min: 0 }}
+                            fullWidth
+                        />
+                    </Stack>
+                    <TextField
+                        label="Omschrijving"
+                        value={form.omschrijving}
+                        onChange={e => setForm(f => ({ ...f, omschrijving: e.target.value }))}
+                        multiline
+                        rows={2}
+                        fullWidth
+                    />
+                    <Stack direction="row" spacing={2}>
+                        <Button type="submit" variant="contained">
+                            {editId ? 'Opslaan' : 'Toevoegen'}
+                        </Button>
+                        {editId && (
+                            <Button onClick={() => setEditId(null)} variant="outlined">
+                                Annuleren
+                            </Button>
+                        )}
+                    </Stack>
+                </Stack>
+            </Box>
+            <Box display="flex" gap={2} sx={{ overflowX: 'auto', py: 2 }} flexWrap="wrap">
+                {kamers?.map(k => (
+                    <Card
+                        key={k.id}
+                        sx={{ minWidth: 250, cursor: 'pointer' }}
+                        onClick={() => setSelectedKamer(k)}
+                    >
+                        <CardHeader
+                            title={k.naam}
+                            action={
+                                <IconButton
+                                    onClick={e => {
+                                        e.stopPropagation()
+                                        setModalKamer(k)
+                                        setModalOpen(true)
+                                    }}
+                                >
+                                    <MoreVertIcon />
+                                </IconButton>
+                            }
+                        />
+                    </Card>
+                ))}
+            </Box>
+
+            {selectedKamer && (
+                <>
+                    <Divider sx={{ my: 3 }} />
+                    <ControlsAdmin
+                        kamerId={selectedKamer.id}
+                    />
+                </>
             )}
-          </Space>
-        </Form.Item>
-      </Form>
-      <Divider />
-      <div style={{
-        display: 'flex',
-        gap: 16,
-        overflowX: 'auto',
-        padding: '16px 0'
-      }}>
-        {kamers?.map(k => (
-          <Card
-            key={k.id}
-            hoverable
-            style={{ minWidth: 250, cursor: 'pointer' }}
-            onClick={() => {
-              setModalKamer(k);
-              setModalOpen(true);
-            }}
-            title={k.naam}
-          >
-            <Space direction="vertical">
-              <span>Afmetingen: {k.width} x {k.height}</span>
-              <span>Positie: ({k.x}, {k.y})</span>
-              <span>Omschrijving: {k.omschrijving}</span>
-              {/* <Divider/>
-              <ControlsAdmin kamerId={k.id} /> */}
-            </Space>
-          </Card>
-        ))}
-      </div>
-      <Modal
-        open={modalOpen}
-        title={modalKamer?.naam}
-        onCancel={() => setModalOpen(false)}
-        footer={[
-          <Button
-            key="edit"
-            onClick={() => {
-              if (modalKamer) {
-                setForm({
-                  naam: modalKamer.naam,
-                  verdiepingId,
-                  x: modalKamer.x,
-                  y: modalKamer.y,
-                  width: modalKamer.width,
-                  height: modalKamer.height,
-                  omschrijving: modalKamer.omschrijving || ''
-                });
-                setEditId(modalKamer.id);
-                setModalOpen(false);
-              }
-            }}
-          >
-            Bewerken
-          </Button>,
-          <Button
-            key="delete"
-            danger
-            onClick={() => {
-              if (modalKamer) {
-                deleteMutation.mutate(modalKamer.id);
-                setModalOpen(false);
-              }
-            }}
-          >
-            Verwijderen
-          </Button>,
-          <Button key="close" onClick={() => setModalOpen(false)}>
-            Sluiten
-          </Button>
-        ]}
-      >
-        {modalKamer && (
-          <Space direction="vertical">
-            <Typography.Text><strong>Afmetingen:</strong> {modalKamer.width} x {modalKamer.height}</Typography.Text>
-            <Typography.Text><strong>Positie:</strong> ({modalKamer.x}, {modalKamer.y})</Typography.Text>
-            <Typography.Text><strong>Omschrijving:</strong> {modalKamer.omschrijving}</Typography.Text>
-            <Divider />
-            <ControlsAdmin kamerId={modalKamer.id} />
-          </Space>
-        )}
-      </Modal>
-      <Divider />
-      <Typography.Title level={5}>Grondplan (bovenaanzicht)</Typography.Title>
-      <svg width={verdiepingWidth} height={verdiepingHeight} style={{ border: '1px solid #ccc' }}>
-        {kamers?.map(k => (
-          <rect
-            key={k.id}
-            x={k.x}
-            y={k.y}
-            width={k.width}
-            height={k.height}
-            fill="lightblue"
-            stroke="black"
-          >
-            <title>{k.naam}</title>
-          </rect>
-        ))}
-      </svg>
-    </div>
-  );
+
+            <Dialog open={modalOpen} onClose={() => setModalOpen(false)}>
+                <DialogTitle>{modalKamer?.naam}</DialogTitle>
+                <DialogContent>
+                    {modalKamer && (
+                        <Stack spacing={1} mt={1}>
+                            <Typography>
+                                <strong>Positie:</strong> ({modalKamer.x}, {modalKamer.y})
+                            </Typography>
+                            <Typography>
+                                <strong>Afmetingen:</strong> {modalKamer.width} x {modalKamer.height}
+                            </Typography>
+                            <Typography>
+                                <strong>Omschrijving:</strong> {modalKamer.omschrijving}
+                            </Typography>
+                        </Stack>
+                    )}
+                </DialogContent>
+                <DialogActions>
+                    <Button
+                        onClick={() => {
+                            if (modalKamer) {
+                                setForm({
+                                    naam: modalKamer.naam,
+                                    verdiepingId: modalKamer.verdiepingId,
+                                    x: modalKamer.x,
+                                    y: modalKamer.y,
+                                    width: modalKamer.width,
+                                    height: modalKamer.height,
+                                    omschrijving: modalKamer.omschrijving || ''
+                                })
+                                setEditId(modalKamer.id)
+                                setModalOpen(false)
+                            }
+                        }}
+                    >
+                        Bewerken
+                    </Button>
+                    <Button
+                        color="error"
+                        onClick={() => {
+                            if (modalKamer) {
+                                deleteKamer(modalKamer.id)
+                                setModalOpen(false)
+                            }
+                        }}
+                    >
+                        Verwijderen
+                    </Button>
+                    <Button onClick={() => setModalOpen(false)}>Sluiten</Button>
+                </DialogActions>
+            </Dialog>
+        </Box>
+    )
 }

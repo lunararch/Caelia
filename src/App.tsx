@@ -1,103 +1,58 @@
-import React, { useState, useEffect } from 'react';
-import { UserProvider, useUser } from './context/UserContext';
-import LoginScreen from './components/LoginScreen';
-import UserBar from './components/UserBar';
-import VerdiepingenAdmin from './components/VerdiepingenAdmin';
-import KamersAdmin from './components/KamersAdmin';
-import { type Verdieping } from './types/Verdieping';
-import { Layout, Typography, Card, Space } from 'antd';
+import './App.css'
+import { BrowserRouter, Navigate, Route, Routes } from "react-router"
+import { Navigation } from "./components/Navigation.tsx"
+import axios from "axios"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { useState } from "react"
+import { Header } from "./components/Header.tsx"
+import { Box, CssBaseline, ThemeProvider } from "@mui/material"
+import { theme } from "./theme/theme.ts"
+import UserContextProvider from "./context/UserContextProvider.tsx"
+import { useUser } from "./context/UserContext.ts"
+import LoginScreen from "./components/LoginScreen.tsx"
+import { VerdiepingenPage } from "./pages/VerdiepingenPage.tsx"
+import { HomePage } from "./pages/HomePage.tsx"
 
-const { Header, Content } = Layout;
-const { Title } = Typography;
+axios.defaults.baseURL = 'http://localhost:3001'
+const queryClient = new QueryClient()
 
-const API_URL = 'http://localhost:3001/verdiepingen';
+function MainApp() {
+    const { user } = useUser()
+    const [isNavigationOpen, setIsNavigationOpen] = useState(false)
 
-const fetchVerdiepingen = async (): Promise<Verdieping[]> => {
-  const res = await fetch(API_URL);
-  return res.json();
-};
+    // Height of the fixed header (Stack p:2 + Divider): about 80px
+    const HEADER_HEIGHT = 80
 
-const MainApp: React.FC = () => {
-  const { user } = useUser();
-  const [selectedVerdiepingId, setSelectedVerdiepingId] = useState<string | null>(null);
-  const [verdiepingen, setVerdiepingen] = useState<Verdieping[]>([]);
+    if (!user) return <LoginScreen />
 
+    return (
+        <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', width: '100%' }}>
+            <CssBaseline />
+            <Header onMenuClick={() => setIsNavigationOpen(true)} />
+            <Navigation isOpen={isNavigationOpen} onClose={() => setIsNavigationOpen(false)} />
+            <Box component="main" sx={{ flexGrow: 1, width: '100%', maxWidth: '1400px', mx: 'auto', px: 3, pt: `${HEADER_HEIGHT}px` }}>
+                <Routes>
+                    <Route path="/verdiepingen" element={<VerdiepingenPage />} />
+                    <Route path="/home" element={<HomePage />} />
+                    <Route path="/" element={<Navigate to="/home" />} />
+                </Routes>
+            </Box>
+        </Box>
+    )
+}
 
-  const refreshVerdiepingen = () => {
-    fetchVerdiepingen().then(data => {
-      setVerdiepingen(data);
-      if (selectedVerdiepingId && !data.some(v => v.id === selectedVerdiepingId)) {
-        setSelectedVerdiepingId(null);
-      }
-    });
-  };
+function App() {
+    return (
+        <QueryClientProvider client={queryClient}>
+            <BrowserRouter>
+                <ThemeProvider theme={theme}>
+                    <UserContextProvider>
+                        <MainApp />
+                    </UserContextProvider>
+                </ThemeProvider>
+            </BrowserRouter>
+        </QueryClientProvider>
+    )
+}
 
-  useEffect(() => {
-    refreshVerdiepingen();
-  }, []);
-
-  const handleVerdiepingenChanged = () => {
-    refreshVerdiepingen();
-  };
-
-  const handleSelectVerdieping = (verdieping: Verdieping) => {
-    setSelectedVerdiepingId(verdieping.id);
-  };
-
-  const selectedVerdieping = verdiepingen.find(v => v.id === selectedVerdiepingId) ?? null;
-
-  if (!user) return <LoginScreen />;
-
-  return (
-    <Layout style={{ minHeight: '100vh', background: '#f0f2f5' }}>
-      <Header style={{ background: '#fff', padding: '0 24px' }}>
-        <UserBar />
-        <Title level={2} style={{ margin: 0 }}>Domotica App</Title>
-      </Header>
-      <Content style={{ padding: '24px' }}>
-        {user.role === 'admin' ? (
-          <Space direction="vertical" size="large" style={{ width: '100%' }}>
-            <Card>
-              <VerdiepingenAdmin onChange={handleVerdiepingenChanged} onSelect={handleSelectVerdieping} />
-            </Card>
-            {/* <Card>
-              <Title level={4}>Kies een verdieping:</Title>
-              <Select
-                style={{ width: 300 }}
-                placeholder="Selecteer een verdieping"
-                value={selectedVerdiepingId ?? undefined}
-                onChange={id => setSelectedVerdiepingId(id || null)}
-                allowClear
-              >
-                {verdiepingen.map(v => (
-                  <Select.Option key={v.id} value={v.id}>{v.naam}</Select.Option>
-                ))}
-              </Select>
-            </Card> */}
-            {selectedVerdieping && (
-              <Card title={`Kamers op ${selectedVerdieping.naam}`}>
-                <KamersAdmin
-                  verdiepingId={selectedVerdieping.id}
-                  verdiepingWidth={selectedVerdieping.width}
-                  verdiepingHeight={selectedVerdieping.height}
-                />
-              </Card>
-            )}
-          </Space>
-        ) : (
-          <Card>
-            <div>Gebruiker functionaliteit hier...</div>
-          </Card>
-        )}
-      </Content>
-    </Layout>
-  );
-};
-
-const App: React.FC = () => (
-  <UserProvider>
-    <MainApp />
-  </UserProvider>
-);
-
-export default App;
+export default App

@@ -1,263 +1,200 @@
-import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { type Verdieping } from '../types/Verdieping';
-import { Form, Input, InputNumber, Button, Card, Typography, message, Modal, Space } from 'antd';
-import { MoreOutlined } from '@ant-design/icons';
+import { useState } from 'react'
+import {
+    useVerdiepingen,
+    useAddVerdieping,
+    useUpdateVerdieping,
+    useDeleteVerdieping
+} from '../hooks/useVerdiepingen.ts'
+import { type Verdieping } from '../model/verdieping.ts'
+import {
+    Box,
+    Button,
+    Card,
+    CardHeader,
+    CircularProgress,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    IconButton,
+    Stack,
+    TextField,
+    Typography,
+    Alert
+} from '@mui/material'
+import MoreVertIcon from '@mui/icons-material/MoreVert'
 
-const API_URL = 'http://localhost:3001/verdiepingen';
-
-type VerdiepingForm = Omit<Verdieping, 'id'>;
+type VerdiepingForm = Omit<Verdieping, 'id'>
 
 interface VerdiepingenAdminProps {
-  onChange?: () => void;
-  onSelect?: (verdieping: Verdieping) => void;
+    onChange?: () => void
+    onSelect?: (verdieping: Verdieping) => void
 }
 
-const fetchVerdiepingen = async (): Promise<Verdieping[]> => {
-  const res = await fetch(API_URL);
-  return res.json();
-};
-
-const addVerdieping = async (data: Omit<Verdieping, 'id'>): Promise<Verdieping> => {
-  const res = await fetch(API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  });
-  return res.json();
-};
-
-const updateVerdieping = async (data: Verdieping): Promise<Verdieping> => {
-  const res = await fetch(`${API_URL}/${data.id}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  });
-  return res.json();
-};
-
-const deleteVerdieping = async (id: string): Promise<void> => {
-  await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
-};
-
 export default function VerdiepingenAdmin({ onChange, onSelect }: VerdiepingenAdminProps) {
-  const queryClient = useQueryClient();
-  const { data: verdiepingen, isLoading } = useQuery({
-    queryKey: ['verdiepingen'],
-    queryFn: fetchVerdiepingen,
-  });
+    const { verdiepingen, isLoading, isError } = useVerdiepingen()
+    const { addVerdieping } = useAddVerdieping()
+    const { updateVerdieping } = useUpdateVerdieping()
+    const { deleteVerdieping } = useDeleteVerdieping()
 
-  const addMutation = useMutation({
-    mutationFn: addVerdieping,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['verdiepingen'] });
-      onChange?.();
-      message.success('Verdieping toegevoegd');
-    },
-  });
+    const [form, setForm] = useState<VerdiepingForm>({
+        naam: '',
+        width: 800,
+        height: 600,
+        x: 0,
+        y: 0,
+        omschrijving: ''
+    })
+    const [editId, setEditId] = useState<string | null>(null)
+    const [modalOpen, setModalOpen] = useState(false)
+    const [modalVerdieping, setModalVerdieping] = useState<Verdieping | null>(null)
 
-  const updateMutation = useMutation({
-    mutationFn: updateVerdieping,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['verdiepingen'] });
-      onChange?.();
-      message.success('Verdieping bijgewerkt');
-    },
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: deleteVerdieping,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['verdiepingen'] });
-      onChange?.();
-      message.success('Verdieping verwijderd');
-    },
-  });
-
-  const [form, setForm] = useState<VerdiepingForm>({
-    naam: '',
-    width: 0,
-    height: 0,
-    x: 0,
-    y: 0,
-    omschrijving: ''
-  });
-  const [editId, setEditId] = useState<string | null>(null);
-
-  // Modal state
-  const [modalOpen, setModalOpen] = useState(false);
-  const [modalVerdieping, setModalVerdieping] = useState<Verdieping | null>(null);
-
-  if (isLoading) return <Typography.Text>Loading...</Typography.Text>;
-
-  return (
-    <div>
-      <Typography.Title level={4}>Verdiepingen beheren</Typography.Title>
-      <Form
-        layout="inline"
-        onFinish={() => {
-          if (editId) {
-            updateMutation.mutate({ id: editId, ...form });
-            setEditId(null);
-          } else {
-            addMutation.mutate(form);
-          }
-          setForm({
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault()
+        if (editId) {
+            updateVerdieping({ id: editId, ...form })
+            setEditId(null)
+        } else {
+            addVerdieping(form)
+        }
+        setForm({
             naam: '',
-            width: 0,
-            height: 0,
+            width: 800,
+            height: 600,
             x: 0,
             y: 0,
             omschrijving: ''
-          });
-        }}
-        style={{ marginBottom: 16 }}
-      >
-        <Form.Item label="Naam">
-          <Input
-            placeholder="Naam"
-            value={form.naam}
-            required
-            onChange={e => setForm(f => ({ ...f, naam: e.target.value }))}
-          />
-        </Form.Item>
-        <Form.Item label="Breedte">
-          <InputNumber
-            placeholder="Breedte"
-            value={form.width}
-            min={0}
-            onChange={value => setForm(f => ({ ...f, width: value ?? 0 }))}
-          />
-        </Form.Item>
-        <Form.Item label="Hoogte">
-          <InputNumber
-            placeholder="Hoogte"
-            value={form.height}
-            min={0}
-            onChange={value => setForm(f => ({ ...f, height: value ?? 0 }))}
-          />
-        </Form.Item>
-        {/* <Form.Item label="Positie (X)">
-          <InputNumber
-            placeholder="X"
-            value={form.x}
-            min={0}
-            onChange={value => setForm(f => ({ ...f, x: value ?? 0 }))}
-          />
-        </Form.Item>
-        <Form.Item label="Positie (Y)">
-          <InputNumber
-            placeholder="Y"
-            value={form.y}
-            min={0}
-            onChange={value => setForm(f => ({ ...f, y: value ?? 0 }))}
-          />
-        </Form.Item> */}
-        <Form.Item label="Omschrijving">
-          <Input
-            placeholder="Omschrijving"
-            value={form.omschrijving}
-            onChange={e => setForm(f => ({ ...f, omschrijving: e.target.value }))}
-          />
-        </Form.Item>
-        <Form.Item>
-          <Space>
-            <Button type="primary" htmlType="submit">
-              {editId ? 'Opslaan' : 'Toevoegen'}
-            </Button>
-            {editId && (
-              <Button onClick={() => setEditId(null)}>Annuleren</Button>
-            )}
-          </Space>
-        </Form.Item>
-      </Form>
-      <div style={{
-        display: 'flex',
-        gap: 16,
-        overflowX: 'auto',
-        padding: '16px 0'
-      }}>
-        {verdiepingen?.map(v => (
-          <Card
-            key={v.id}
-            hoverable
-            style={{ minWidth: 250, cursor: 'pointer' }}
-            styles={{ body: {display: 'none'}}}
-            onClick={() => {
-              if (typeof onSelect === 'function') onSelect(v);
-            }}
-            title={
-              <Space style={{ justifyContent: 'space-between', display: 'flex', width: '100%' }}>
-                <span>{v.naam}</span>
-                <Button
-                  type="text"
-                  icon={<MoreOutlined />}
-                  onClick={e => {
-                    e.stopPropagation();
-                    setModalVerdieping(v);
-                    setModalOpen(true);
-                  }}
-                />
-              </Space>
-            }
-          >
-            {/* <Space direction="vertical">
-              <span>Afmetingen: {v.width} x {v.height}</span>
-              <span>Positie: ({v.x}, {v.y})</span>
-              <span>Omschrijving: {v.omschrijving}</span>
-            </Space> */}
-          </Card>
-        ))}
-      </div>
-      <Modal
-        open={modalOpen}
-        title={modalVerdieping?.naam}
-        onCancel={() => setModalOpen(false)}
-        footer={[
-          <Button
-            key="edit"
-            onClick={() => {
-              if (modalVerdieping) {
-                setForm({
-                  naam: modalVerdieping.naam,
-                  width: modalVerdieping.width,
-                  height: modalVerdieping.height,
-                  x: modalVerdieping.x,
-                  y: modalVerdieping.y,
-                  omschrijving: modalVerdieping.omschrijving || ''
-                });
-                setEditId(modalVerdieping.id);
-                setModalOpen(false);
-              }
-            }}
-          >
-            Bewerken
-          </Button>,
-          <Button
-            key="delete"
-            danger
-            onClick={() => {
-              if (modalVerdieping) {
-                deleteMutation.mutate(modalVerdieping.id);
-                setModalOpen(false);
-              }
-            }}
-          >
-            Verwijderen
-          </Button>,
-          <Button key="close" onClick={() => setModalOpen(false)}>
-            Sluiten
-          </Button>
-        ]}
-      >
-        {modalVerdieping && (
-          <Space direction="vertical">
-            <Typography.Text><strong>Afmetingen:</strong> {modalVerdieping.width} x {modalVerdieping.height}</Typography.Text>
-            {/* <Typography.Text><strong>Positie:</strong> ({modalVerdieping.x}, {modalVerdieping.y})</Typography.Text> */}
-            <Typography.Text><strong>Omschrijving:</strong> {modalVerdieping.omschrijving}</Typography.Text>
-          </Space>
-        )}
-      </Modal>
-    </div>
-  );
+        })
+        onChange?.()
+    }
+
+    if (isLoading) return <CircularProgress />
+    if (isError) return <Alert severity="error">Error loading verdiepingen</Alert>
+
+    return (
+        <Box>
+            <Typography variant="h5" gutterBottom>
+                Verdiepingen beheren
+            </Typography>
+            <Box component="form" onSubmit={handleSubmit} mb={3}>
+                <Stack spacing={2}>
+                    <TextField
+                        label="Naam"
+                        value={form.naam}
+                        onChange={e => setForm(f => ({ ...f, naam: e.target.value }))}
+                        required
+                        fullWidth
+                    />
+                    <Stack direction="row" spacing={2}>
+                        <TextField
+                            label="Breedte"
+                            type="number"
+                            value={form.width}
+                            onChange={e => setForm(f => ({ ...f, width: Number(e.target.value) }))}
+                            inputProps={{ min: 0 }}
+                            fullWidth
+                        />
+                        <TextField
+                            label="Hoogte"
+                            type="number"
+                            value={form.height}
+                            onChange={e => setForm(f => ({ ...f, height: Number(e.target.value) }))}
+                            inputProps={{ min: 0 }}
+                            fullWidth
+                        />
+                    </Stack>
+                    <TextField
+                        label="Omschrijving"
+                        value={form.omschrijving}
+                        onChange={e => setForm(f => ({ ...f, omschrijving: e.target.value }))}
+                        multiline
+                        rows={2}
+                        fullWidth
+                    />
+                    <Stack direction="row" spacing={2}>
+                        <Button type="submit" variant="contained">
+                            {editId ? 'Opslaan' : 'Toevoegen'}
+                        </Button>
+                        {editId && (
+                            <Button onClick={() => setEditId(null)} variant="outlined">
+                                Annuleren
+                            </Button>
+                        )}
+                    </Stack>
+                </Stack>
+            </Box>
+            <Box display="flex" gap={2} sx={{ overflowX: 'auto', py: 2 }}>
+                {verdiepingen?.map(v => (
+                    <Card
+                        key={v.id}
+                        sx={{ minWidth: 250, cursor: 'pointer' }}
+                        onClick={() => onSelect?.(v)}
+                    >
+                        <CardHeader
+                            title={v.naam}
+                            action={
+                                <IconButton
+                                    onClick={e => {
+                                        e.stopPropagation()
+                                        setModalVerdieping(v)
+                                        setModalOpen(true)
+                                    }}
+                                >
+                                    <MoreVertIcon />
+                                </IconButton>
+                            }
+                        />
+                    </Card>
+                ))}
+            </Box>
+            <Dialog open={modalOpen} onClose={() => setModalOpen(false)}>
+                <DialogTitle>{modalVerdieping?.naam}</DialogTitle>
+                <DialogContent>
+                    {modalVerdieping && (
+                        <Stack spacing={1} mt={1}>
+                            <Typography>
+                                <strong>Afmetingen:</strong> {modalVerdieping.width} x {modalVerdieping.height}
+                            </Typography>
+                            <Typography>
+                                <strong>Omschrijving:</strong> {modalVerdieping.omschrijving}
+                            </Typography>
+                        </Stack>
+                    )}
+                </DialogContent>
+                <DialogActions>
+                    <Button
+                        onClick={() => {
+                            if (modalVerdieping) {
+                                setForm({
+                                    naam: modalVerdieping.naam,
+                                    width: modalVerdieping.width,
+                                    height: modalVerdieping.height,
+                                    x: modalVerdieping.x,
+                                    y: modalVerdieping.y,
+                                    omschrijving: modalVerdieping.omschrijving || ''
+                                })
+                                setEditId(modalVerdieping.id)
+                                setModalOpen(false)
+                            }
+                        }}
+                    >
+                        Bewerken
+                    </Button>
+                    <Button
+                        color="error"
+                        onClick={() => {
+                            if (modalVerdieping) {
+                                deleteVerdieping(modalVerdieping.id)
+                                setModalOpen(false)
+                                onChange?.()
+                            }
+                        }}
+                    >
+                        Verwijderen
+                    </Button>
+                    <Button onClick={() => setModalOpen(false)}>Sluiten</Button>
+                </DialogActions>
+            </Dialog>
+        </Box>
+    )
 }
