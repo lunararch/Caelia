@@ -1,13 +1,9 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { useControls, useAddControl, useUpdateControl, useDeleteControl } from '../hooks/useControls.ts'
 import { type Control, type ControlType } from '../model/control.ts'
 import {
     Box,
     Button,
-    Card,
-    CardContent,
-    CardHeader,
-    CircularProgress,
     Dialog,
     DialogActions,
     DialogContent,
@@ -17,17 +13,33 @@ import {
     Stack,
     TextField,
     Typography,
-    Alert
+    Alert,
+    Tabs,
+    Tab,
+    Paper,
+    Divider,
+    Fab,
+    FormControl,
+    InputLabel,
+    Select,
+    CircularProgress
 } from '@mui/material'
-import MoreVertIcon from '@mui/icons-material/MoreVert'
+import AddIcon from '@mui/icons-material/Add'
+import EditIcon from '@mui/icons-material/Edit'
+import ViewListIcon from '@mui/icons-material/ViewList'
+import MapIcon from '@mui/icons-material/Map'
+import CloseIcon from '@mui/icons-material/Close'
+import { ControlCard, getControlIcon, getControlColor } from './ControlCard'
+import { ControlDetailsDialog } from './ControlDetailsDialog'
+import { ControlFormFields } from './ControlFormFields'
+import { ControlFloorplanView, ControlTypeFilter } from './ControlFloorplanView'
 
-const controlTypes: { value: ControlType; label: string }[] = [
-    { value: 'licht', label: 'Licht' },
-    { value: 'verwarming', label: 'Verwarming' },
-    { value: 'deurslot', label: 'Deurslot' },
-    { value: 'audio', label: 'Audio' },
+const controlTypes: { value: ControlType; label: string; icon: React.ReactElement }[] = [
+    { value: 'licht', label: 'Licht', icon: getControlIcon('licht') },
+    { value: 'verwarming', label: 'Verwarming', icon: getControlIcon('verwarming') },
+    { value: 'deurslot', label: 'Deurslot', icon: getControlIcon('deurslot') },
+    { value: 'audio', label: 'Audio', icon: getControlIcon('audio') },
 ]
-
 
 type ControlDefaultValue =
     | { on_off: string; brightness: number }
@@ -36,20 +48,27 @@ type ControlDefaultValue =
     | { volume: number; playlist: string }
 
 const defaultValues: Record<ControlType, ControlDefaultValue> = {
-        licht: { on_off: 'off', brightness: 100 },
-        verwarming: { temperature: 16 },
-        deurslot: { locked: true },
-        audio: { volume: 0, playlist: 'classic' },
+    licht: { on_off: 'off', brightness: 100 },
+    verwarming: { temperature: 16 },
+    deurslot: { locked: true },
+    audio: { volume: 0, playlist: 'classic' },
 }
 
 type ControlForm = Omit<Control, 'id'>
 
-export default function ControlsAdmin({ kamerId }: { kamerId: string }) {
+interface ControlsAdminProps {
+    kamerId: string
+    kamerWidth?: number
+    kamerHeight?: number
+}
+
+export default function ControlsAdmin({ kamerId, kamerWidth = 100, kamerHeight = 100 }: ControlsAdminProps) {
     const { controls, isLoading, isError } = useControls(kamerId)
     const { addControl } = useAddControl()
     const { updateControl } = useUpdateControl()
     const { deleteControl } = useDeleteControl()
 
+    const [activeTab, setActiveTab] = useState(0)
     const [form, setForm] = useState<ControlForm>({
         naam: '',
         type: 'licht',
@@ -62,11 +81,35 @@ export default function ControlsAdmin({ kamerId }: { kamerId: string }) {
         waarde: defaultValues['licht']
     })
     const [editId, setEditId] = useState<string | null>(null)
-    const [modalOpen, setModalOpen] = useState(false)
-    const [modalControl, setModalControl] = useState<Control | null>(null)
+    const [formDialogOpen, setFormDialogOpen] = useState(false)
+    const [detailsDialogOpen, setDetailsDialogOpen] = useState(false)
+    const [selectedControl, setSelectedControl] = useState<Control | null>(null)
+    const [filterType, setFilterType] = useState<ControlType | null>(null)
+    const [validationError, setValidationError] = useState<string | null>(null)
+
+    const validateControl = (type: ControlType, currentEditId: string | null): string | null => {
+        if (!controls) return null
+        
+        if (type === 'audio' || type === 'verwarming') {
+            const existingControl = controls.find(c => 
+                c.type === type && (!currentEditId || c.id !== currentEditId)
+            )
+            if (existingControl) {
+                return `Er kan slechts één ${type} control per kamer zijn. Er bestaat al een ${type} control genaamd "${existingControl.naam}".`
+            }
+        }
+        return null
+    }
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
+        
+        const error = validateControl(form.type, editId)
+        if (error) {
+            setValidationError(error)
+            return
+        }
+        
         if (editId) {
             updateControl({ id: editId, ...form })
             setEditId(null)
@@ -74,6 +117,7 @@ export default function ControlsAdmin({ kamerId }: { kamerId: string }) {
             addControl(form)
         }
         resetForm()
+        setFormDialogOpen(false)
     }
 
     const resetForm = () => {
@@ -88,6 +132,8 @@ export default function ControlsAdmin({ kamerId }: { kamerId: string }) {
             defaultWaarde: defaultValues['licht'],
             waarde: defaultValues['licht']
         })
+        setEditId(null)
+        setValidationError(null)
     }
 
     const handleTypeChange = (type: ControlType) => {
@@ -97,156 +143,237 @@ export default function ControlsAdmin({ kamerId }: { kamerId: string }) {
             defaultWaarde: defaultValues[type],
             waarde: defaultValues[type]
         }))
+        setValidationError(validateControl(type, editId))
+    }
+
+    const handleDefaultWaardeChange = (value: ControlDefaultValue) => {
+        setForm(f => ({
+            ...f,
+            defaultWaarde: value,
+            waarde: value
+        }))
+    }
+
+    const handleEdit = (control: Control) => {
+        setForm({
+            naam: control.naam,
+            type: control.type,
+            upc: control.upc,
+            kamerId: control.kamerId,
+            x: control.x,
+            y: control.y,
+            omschrijving: control.omschrijving || '',
+            defaultWaarde: control.defaultWaarde,
+            waarde: control.waarde
+        })
+        setEditId(control.id)
+        setValidationError(null)
+        setFormDialogOpen(true)
+        setDetailsDialogOpen(false)
+    }
+
+    const handleDelete = (id: string) => {
+        deleteControl(id)
+        setDetailsDialogOpen(false)
+    }
+
+    const openAddDialog = () => {
+        resetForm()
+        setFormDialogOpen(true)
+    }
+
+    const handleFloorplanClick = (e: React.MouseEvent<HTMLDivElement>) => {
+        const rect = e.currentTarget.getBoundingClientRect()
+        const x = Math.round(e.clientX - rect.left)
+        const y = Math.round(e.clientY - rect.top)
+        
+        setForm(f => ({ ...f, x, y }))
+        setFormDialogOpen(true)
+    }
+
+    const handleControlClick = (control: Control, e: React.MouseEvent) => {
+        e.stopPropagation()
+        setSelectedControl(control)
+        setDetailsDialogOpen(true)
     }
 
     if (isLoading) return <CircularProgress />
-    if (isError) return <Alert severity="error">Error loading controls</Alert>
+    if (isError) return <Alert severity="error">Fout bij het laden van controls</Alert>
 
     return (
         <Box>
-            <Typography variant="h5" gutterBottom>
-                Controls beheren voor deze kamer
-            </Typography>
-            <Box component="form" onSubmit={handleSubmit} mb={3}>
-                <Stack spacing={2}>
-                    <TextField
-                        label="Naam"
-                        value={form.naam}
-                        onChange={e => setForm(f => ({ ...f, naam: e.target.value }))}
-                        required
-                        fullWidth
-                    />
-                    <TextField
-                        label="Type"
-                        value={form.type}
-                        onChange={e => handleTypeChange(e.target.value as ControlType)}
-                        select
-                        fullWidth
-                    >
-                        {controlTypes.map(ct => (
-                            <MenuItem key={ct.value} value={ct.value}>
-                                {ct.label}
-                            </MenuItem>
-                        ))}
-                    </TextField>
-                    <TextField
-                        label="UPC"
-                        value={form.upc}
-                        onChange={e => setForm(f => ({ ...f, upc: e.target.value }))}
-                        required
-                        fullWidth
-                    />
-                    <Stack direction="row" spacing={2}>
-                        <TextField
-                            label="X"
-                            type="number"
-                            value={form.x}
-                            onChange={e => setForm(f => ({ ...f, x: Number(e.target.value) }))}
-                            inputProps={{ min: 0 }}
-                            fullWidth
-                        />
-                        <TextField
-                            label="Y"
-                            type="number"
-                            value={form.y}
-                            onChange={e => setForm(f => ({ ...f, y: Number(e.target.value) }))}
-                            inputProps={{ min: 0 }}
-                            fullWidth
-                        />
+            <Paper elevation={3} sx={{ mb: 3 }}>
+                <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+                    <Tabs value={activeTab} onChange={(_, v) => setActiveTab(v)} centered>
+                        <Tab icon={<ViewListIcon />} label="Lijst Weergave" />
+                        <Tab icon={<MapIcon />} label="Plattegrond" />
+                    </Tabs>
+                </Box>
+
+                <Box sx={{ p: 3 }}>
+                    {activeTab === 0 && (
+                        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1fr 1fr 1fr' }, gap: 2 }}>
+                            {controls?.map(c => (
+                                <Box key={c.id}>
+                                    <ControlCard 
+                                        control={c} 
+                                        onEdit={() => {
+                                            setSelectedControl(c)
+                                            setDetailsDialogOpen(true)
+                                        }} 
+                                    />
+                                </Box>
+                            ))}
+                        </Box>
+                    )}
+
+                    {activeTab === 1 && (
+                        <>
+                            <ControlFloorplanView
+                                controls={controls || []}
+                                kamerWidth={kamerWidth}
+                                kamerHeight={kamerHeight}
+                                filterType={filterType}
+                                onControlClick={handleControlClick}
+                                onFloorplanClick={handleFloorplanClick}
+                            />
+                            <ControlTypeFilter 
+                                filterType={filterType}
+                                onFilterChange={setFilterType}
+                            />
+                        </>
+                    )}
+                </Box>
+            </Paper>
+
+            <Fab 
+                color="primary" 
+                aria-label="add"
+                onClick={openAddDialog}
+                sx={{ position: 'fixed', bottom: 24, right: 100 }}
+            >
+                <AddIcon />
+            </Fab>
+
+            <Dialog open={formDialogOpen} onClose={() => { setFormDialogOpen(false); resetForm(); }} maxWidth="sm" fullWidth>
+                <DialogTitle>
+                    <Stack direction="row" justifyContent="space-between" alignItems="center">
+                        <Typography variant="h6">
+                            {editId ? 'Control Bewerken' : 'Nieuwe Control Toevoegen'}
+                        </Typography>
+                        <IconButton onClick={() => { setFormDialogOpen(false); resetForm(); }}>
+                            <CloseIcon />
+                        </IconButton>
                     </Stack>
-                    <TextField
-                        label="Omschrijving"
-                        value={form.omschrijving}
-                        onChange={e => setForm(f => ({ ...f, omschrijving: e.target.value }))}
-                        multiline
-                        rows={2}
-                        fullWidth
-                    />
-                    <Stack direction="row" spacing={2}>
-                        <Button type="submit" variant="contained">
+                </DialogTitle>
+                <Divider />
+                <form onSubmit={handleSubmit}>
+                    <DialogContent>
+                        {validationError && (
+                            <Alert severity="error" sx={{ mb: 2 }}>
+                                {validationError}
+                            </Alert>
+                        )}
+                        <Stack spacing={3} sx={{ mt: 1 }}>
+                            <TextField
+                                label="Naam"
+                                value={form.naam}
+                                onChange={e => setForm(f => ({ ...f, naam: e.target.value }))}
+                                required
+                                fullWidth
+                                autoFocus
+                            />
+                            
+                            <FormControl fullWidth required>
+                                <InputLabel>Type</InputLabel>
+                                <Select
+                                    value={form.type}
+                                    label="Type"
+                                    onChange={e => handleTypeChange(e.target.value as ControlType)}
+                                >
+                                    {controlTypes.map(ct => (
+                                        <MenuItem key={ct.value} value={ct.value}>
+                                            <Stack direction="row" spacing={1} alignItems="center">
+                                                <Box sx={{ color: getControlColor(ct.value), display: 'flex' }}>
+                                                    {ct.icon}
+                                                </Box>
+                                                <Typography>{ct.label}</Typography>
+                                            </Stack>
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+
+                            <TextField
+                                label="UPC Code (13 cijfers)"
+                                value={form.upc}
+                                onChange={e => setForm(f => ({ ...f, upc: e.target.value }))}
+                                required
+                                fullWidth
+                                inputProps={{ maxLength: 13, pattern: '[0-9]{13}' }}
+                                helperText="Voer 13 cijfers in"
+                            />
+
+                            <Box>
+                                <Typography variant="subtitle2" gutterBottom>
+                                    Positie in kamer
+                                </Typography>
+                                <Stack direction="row" spacing={2}>
+                                    <TextField
+                                        label="X-positie"
+                                        type="number"
+                                        value={form.x}
+                                        onChange={e => setForm(f => ({ ...f, x: Number(e.target.value) }))}
+                                        inputProps={{ min: 0, max: kamerWidth }}
+                                        fullWidth
+                                    />
+                                    <TextField
+                                        label="Y-positie"
+                                        type="number"
+                                        value={form.y}
+                                        onChange={e => setForm(f => ({ ...f, y: Number(e.target.value) }))}
+                                        inputProps={{ min: 0, max: kamerHeight }}
+                                        fullWidth
+                                    />
+                                </Stack>
+                            </Box>
+
+                            <TextField
+                                label="Omschrijving"
+                                value={form.omschrijving}
+                                onChange={e => setForm(f => ({ ...f, omschrijving: e.target.value }))}
+                                multiline
+                                rows={3}
+                                fullWidth
+                                placeholder="Optionele beschrijving of extra informatie..."
+                            />
+
+                            <ControlFormFields
+                                controlType={form.type}
+                                defaultWaarde={form.defaultWaarde}
+                                onDefaultWaardeChange={handleDefaultWaardeChange}
+                            />
+                        </Stack>
+                    </DialogContent>
+                    <Divider />
+                    <DialogActions sx={{ p: 2 }}>
+                        <Button onClick={() => { setFormDialogOpen(false); resetForm(); }}>
+                            Annuleren
+                        </Button>
+                        <Button type="submit" variant="contained" startIcon={editId ? <EditIcon /> : <AddIcon />} disabled={!!validationError}>
                             {editId ? 'Opslaan' : 'Toevoegen'}
                         </Button>
-                        {editId && (
-                            <Button onClick={() => { setEditId(null); resetForm() }} variant="outlined">
-                                Annuleren
-                            </Button>
-                        )}
-                    </Stack>
-                </Stack>
-            </Box>
-            <Box display="flex" gap={2} sx={{ overflowX: 'auto', py: 2 }} flexWrap="wrap">
-                {controls?.map(c => (
-                    <Card key={c.id} sx={{ minWidth: 250 }}>
-                        <CardHeader
-                            title={c.naam}
-                            subheader={c.type}
-                            action={
-                                <IconButton
-                                    onClick={() => {
-                                        setModalControl(c)
-                                        setModalOpen(true)
-                                    }}
-                                >
-                                    <MoreVertIcon />
-                                </IconButton>
-                            }
-                        />
-                        <CardContent>
-                            <Typography variant="body2">UPC: {c.upc}</Typography>
-                            <Typography variant="body2">Positie: ({c.x}, {c.y})</Typography>
-                        </CardContent>
-                    </Card>
-                ))}
-            </Box>
-
-            <Dialog open={modalOpen} onClose={() => setModalOpen(false)}>
-                <DialogTitle>{modalControl?.naam}</DialogTitle>
-                <DialogContent>
-                    {modalControl && (
-                        <Stack spacing={1} mt={1}>
-                            <Typography><strong>Type:</strong> {modalControl.type}</Typography>
-                            <Typography><strong>UPC:</strong> {modalControl.upc}</Typography>
-                            <Typography><strong>Positie:</strong> ({modalControl.x}, {modalControl.y})</Typography>
-                            <Typography><strong>Omschrijving:</strong> {modalControl.omschrijving}</Typography>
-                        </Stack>
-                    )}
-                </DialogContent>
-                <DialogActions>
-                    <Button
-                        onClick={() => {
-                            if (modalControl) {
-                                setForm({
-                                    naam: modalControl.naam,
-                                    type: modalControl.type,
-                                    upc: modalControl.upc,
-                                    kamerId: modalControl.kamerId,
-                                    x: modalControl.x,
-                                    y: modalControl.y,
-                                    omschrijving: modalControl.omschrijving || '',
-                                    defaultWaarde: modalControl.defaultWaarde,
-                                    waarde: modalControl.waarde
-                                })
-                                setEditId(modalControl.id)
-                                setModalOpen(false)
-                            }
-                        }}
-                    >
-                        Bewerken
-                    </Button>
-                    <Button
-                        color="error"
-                        onClick={() => {
-                            if (modalControl) {
-                                deleteControl(modalControl.id)
-                                setModalOpen(false)
-                            }
-                        }}
-                    >
-                        Verwijderen
-                    </Button>
-                    <Button onClick={() => setModalOpen(false)}>Sluiten</Button>
-                </DialogActions>
+                    </DialogActions>
+                </form>
             </Dialog>
+
+            <ControlDetailsDialog
+                open={detailsDialogOpen}
+                control={selectedControl}
+                onClose={() => setDetailsDialogOpen(false)}
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+            />
         </Box>
     )
 }

@@ -20,9 +20,18 @@ import {
     Stack,
     TextField,
     Typography,
-    Alert
+    Alert,
+    Paper,
+    Divider,
+    Chip,
+    CardContent,
+    Fab
 } from '@mui/material'
-import MoreVertIcon from '@mui/icons-material/MoreVert'
+import EditIcon from '@mui/icons-material/Edit'
+import DeleteIcon from '@mui/icons-material/Delete'
+import AddIcon from '@mui/icons-material/Add'
+import LayersIcon from '@mui/icons-material/Layers'
+import CloseIcon from '@mui/icons-material/Close'
 
 type VerdiepingForm = Omit<Verdieping, 'id'>
 
@@ -46,8 +55,9 @@ export default function VerdiepingenAdmin({ onChange, onSelect }: VerdiepingenAd
         omschrijving: ''
     })
     const [editId, setEditId] = useState<string | null>(null)
-    const [modalOpen, setModalOpen] = useState(false)
-    const [modalVerdieping, setModalVerdieping] = useState<Verdieping | null>(null)
+    const [formDialogOpen, setFormDialogOpen] = useState(false)
+    const [detailsDialogOpen, setDetailsDialogOpen] = useState(false)
+    const [selectedVerdieping, setSelectedVerdieping] = useState<Verdieping | null>(null)
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
@@ -57,6 +67,12 @@ export default function VerdiepingenAdmin({ onChange, onSelect }: VerdiepingenAd
         } else {
             addVerdieping(form)
         }
+        resetForm()
+        setFormDialogOpen(false)
+        onChange?.()
+    }
+
+    const resetForm = () => {
         setForm({
             naam: '',
             width: 800,
@@ -65,134 +81,233 @@ export default function VerdiepingenAdmin({ onChange, onSelect }: VerdiepingenAd
             y: 0,
             omschrijving: ''
         })
+        setEditId(null)
+    }
+
+    const handleEdit = (verdieping: Verdieping) => {
+        setForm({
+            naam: verdieping.naam,
+            width: verdieping.width,
+            height: verdieping.height,
+            x: verdieping.x,
+            y: verdieping.y,
+            omschrijving: verdieping.omschrijving || ''
+        })
+        setEditId(verdieping.id)
+        setFormDialogOpen(true)
+        setDetailsDialogOpen(false)
+    }
+
+    const handleDelete = (id: string) => {
+        deleteVerdieping(id)
+        setDetailsDialogOpen(false)
         onChange?.()
     }
 
+    const openAddDialog = () => {
+        resetForm()
+        setFormDialogOpen(true)
+    }
+
     if (isLoading) return <CircularProgress />
-    if (isError) return <Alert severity="error">Error loading verdiepingen</Alert>
+    if (isError) return <Alert severity="error">Fout bij het laden van verdiepingen</Alert>
 
     return (
         <Box>
-            <Typography variant="h5" gutterBottom>
-                Verdiepingen beheren
-            </Typography>
-            <Box component="form" onSubmit={handleSubmit} mb={3}>
-                <Stack spacing={2}>
-                    <TextField
-                        label="Naam"
-                        value={form.naam}
-                        onChange={e => setForm(f => ({ ...f, naam: e.target.value }))}
-                        required
-                        fullWidth
-                    />
-                    <Stack direction="row" spacing={2}>
-                        <TextField
-                            label="Breedte"
-                            type="number"
-                            value={form.width}
-                            onChange={e => setForm(f => ({ ...f, width: Number(e.target.value) }))}
-                            inputProps={{ min: 0 }}
-                            fullWidth
-                        />
-                        <TextField
-                            label="Hoogte"
-                            type="number"
-                            value={form.height}
-                            onChange={e => setForm(f => ({ ...f, height: Number(e.target.value) }))}
-                            inputProps={{ min: 0 }}
-                            fullWidth
-                        />
+            <Paper elevation={3} sx={{ p: 3, mb: 3 }}>
+                <Stack direction="row" spacing={2} alignItems="center" mb={2}>
+                    <LayersIcon color="primary" sx={{ fontSize: 32 }} />
+                    <Typography variant="h4" component="h2">
+                        Verdiepingen Beheren
+                    </Typography>
+                </Stack>
+                <Divider sx={{ mb: 3 }} />
+                
+                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1fr 1fr 1fr' }, gap: 2 }}>
+                    {verdiepingen?.map(v => (
+                        <Box key={v.id}>
+                            <Card 
+                                elevation={2}
+                                sx={{ 
+                                    height: '100%',
+                                    cursor: 'pointer',
+                                    transition: 'transform 0.2s, box-shadow 0.2s',
+                                    '&:hover': {
+                                        transform: 'translateY(-4px)',
+                                        boxShadow: 6
+                                    }
+                                }}
+                                onClick={() => onSelect?.(v)}
+                            >
+                                <CardHeader
+                                    avatar={<LayersIcon color="primary" />}
+                                    title={<Typography variant="h6">{v.naam}</Typography>}
+                                    subheader={
+                                        <Chip 
+                                            label={`${v.width} × ${v.height}`} 
+                                            size="small" 
+                                            sx={{ mt: 0.5 }}
+                                            variant="outlined"
+                                        />
+                                    }
+                                    action={
+                                        <IconButton
+                                            onClick={e => {
+                                                e.stopPropagation()
+                                                setSelectedVerdieping(v)
+                                                setDetailsDialogOpen(true)
+                                            }}
+                                        >
+                                            <EditIcon />
+                                        </IconButton>
+                                    }
+                                />
+                                {v.omschrijving && (
+                                    <CardContent>
+                                        <Typography variant="body2" color="text.secondary">
+                                            {v.omschrijving}
+                                        </Typography>
+                                    </CardContent>
+                                )}
+                            </Card>
+                        </Box>
+                    ))}
+                </Box>
+            </Paper>
+
+            <Fab 
+                color="primary" 
+                aria-label="add"
+                onClick={openAddDialog}
+                sx={{ position: 'fixed', bottom: 24, right: 24 }}
+            >
+                <AddIcon />
+            </Fab>
+
+            {/* Form Dialog */}
+            <Dialog 
+                open={formDialogOpen} 
+                onClose={() => { setFormDialogOpen(false); resetForm(); }}
+                maxWidth="sm"
+                fullWidth
+            >
+                <DialogTitle>
+                    <Stack direction="row" justifyContent="space-between" alignItems="center">
+                        <Typography variant="h6">
+                            {editId ? 'Verdieping Bewerken' : 'Nieuwe Verdieping Toevoegen'}
+                        </Typography>
+                        <IconButton onClick={() => { setFormDialogOpen(false); resetForm(); }}>
+                            <CloseIcon />
+                        </IconButton>
                     </Stack>
-                    <TextField
-                        label="Omschrijving"
-                        value={form.omschrijving}
-                        onChange={e => setForm(f => ({ ...f, omschrijving: e.target.value }))}
-                        multiline
-                        rows={2}
-                        fullWidth
-                    />
-                    <Stack direction="row" spacing={2}>
-                        <Button type="submit" variant="contained">
+                </DialogTitle>
+                <Divider />
+                <form onSubmit={handleSubmit}>
+                    <DialogContent>
+                        <Stack spacing={3} sx={{ mt: 1 }}>
+                            <TextField
+                                label="Naam"
+                                value={form.naam}
+                                onChange={e => setForm(f => ({ ...f, naam: e.target.value }))}
+                                required
+                                fullWidth
+                                autoFocus
+                                placeholder="bijv. Begane grond, Eerste verdieping..."
+                            />
+                            
+                            <Box>
+                                <Typography variant="subtitle2" gutterBottom>
+                                    Afmetingen (pixels)
+                                </Typography>
+                                <Stack direction="row" spacing={2}>
+                                    <TextField
+                                        label="Breedte"
+                                        type="number"
+                                        value={form.width}
+                                        onChange={e => setForm(f => ({ ...f, width: Number(e.target.value) }))}
+                                        inputProps={{ min: 100 }}
+                                        fullWidth
+                                    />
+                                    <TextField
+                                        label="Hoogte"
+                                        type="number"
+                                        value={form.height}
+                                        onChange={e => setForm(f => ({ ...f, height: Number(e.target.value) }))}
+                                        inputProps={{ min: 100 }}
+                                        fullWidth
+                                    />
+                                </Stack>
+                            </Box>
+
+                            <TextField
+                                label="Omschrijving"
+                                value={form.omschrijving}
+                                onChange={e => setForm(f => ({ ...f, omschrijving: e.target.value }))}
+                                multiline
+                                rows={3}
+                                fullWidth
+                                placeholder="Optionele beschrijving..."
+                            />
+                        </Stack>
+                    </DialogContent>
+                    <Divider />
+                    <DialogActions sx={{ p: 2 }}>
+                        <Button onClick={() => { setFormDialogOpen(false); resetForm(); }}>
+                            Annuleren
+                        </Button>
+                        <Button type="submit" variant="contained" startIcon={editId ? <EditIcon /> : <AddIcon />}>
                             {editId ? 'Opslaan' : 'Toevoegen'}
                         </Button>
-                        {editId && (
-                            <Button onClick={() => setEditId(null)} variant="outlined">
-                                Annuleren
-                            </Button>
-                        )}
+                    </DialogActions>
+                </form>
+            </Dialog>
+
+            {/* Details Dialog */}
+            <Dialog 
+                open={detailsDialogOpen} 
+                onClose={() => setDetailsDialogOpen(false)}
+                maxWidth="sm"
+                fullWidth
+            >
+                <DialogTitle>
+                    <Stack direction="row" spacing={2} alignItems="center">
+                        <LayersIcon color="primary" />
+                        <Typography variant="h6">{selectedVerdieping?.naam}</Typography>
                     </Stack>
-                </Stack>
-            </Box>
-            <Box display="flex" gap={2} sx={{ overflowX: 'auto', py: 2 }}>
-                {verdiepingen?.map(v => (
-                    <Card
-                        key={v.id}
-                        sx={{ minWidth: 250, cursor: 'pointer' }}
-                        onClick={() => onSelect?.(v)}
-                    >
-                        <CardHeader
-                            title={v.naam}
-                            action={
-                                <IconButton
-                                    onClick={e => {
-                                        e.stopPropagation()
-                                        setModalVerdieping(v)
-                                        setModalOpen(true)
-                                    }}
-                                >
-                                    <MoreVertIcon />
-                                </IconButton>
-                            }
-                        />
-                    </Card>
-                ))}
-            </Box>
-            <Dialog open={modalOpen} onClose={() => setModalOpen(false)}>
-                <DialogTitle>{modalVerdieping?.naam}</DialogTitle>
+                </DialogTitle>
+                <Divider />
                 <DialogContent>
-                    {modalVerdieping && (
-                        <Stack spacing={1} mt={1}>
-                            <Typography>
-                                <strong>Afmetingen:</strong> {modalVerdieping.width} x {modalVerdieping.height}
-                            </Typography>
-                            <Typography>
-                                <strong>Omschrijving:</strong> {modalVerdieping.omschrijving}
-                            </Typography>
+                    {selectedVerdieping && (
+                        <Stack spacing={2} sx={{ mt: 1 }}>
+                            <Box>
+                                <Typography variant="subtitle2" color="text.secondary">Afmetingen</Typography>
+                                <Typography variant="body1">{selectedVerdieping.width} × {selectedVerdieping.height} pixels</Typography>
+                            </Box>
+                            {selectedVerdieping.omschrijving && (
+                                <Box>
+                                    <Typography variant="subtitle2" color="text.secondary">Omschrijving</Typography>
+                                    <Typography variant="body1">{selectedVerdieping.omschrijving}</Typography>
+                                </Box>
+                            )}
                         </Stack>
                     )}
                 </DialogContent>
-                <DialogActions>
+                <Divider />
+                <DialogActions sx={{ p: 2 }}>
                     <Button
-                        onClick={() => {
-                            if (modalVerdieping) {
-                                setForm({
-                                    naam: modalVerdieping.naam,
-                                    width: modalVerdieping.width,
-                                    height: modalVerdieping.height,
-                                    x: modalVerdieping.x,
-                                    y: modalVerdieping.y,
-                                    omschrijving: modalVerdieping.omschrijving || ''
-                                })
-                                setEditId(modalVerdieping.id)
-                                setModalOpen(false)
-                            }
-                        }}
-                    >
-                        Bewerken
-                    </Button>
-                    <Button
+                        startIcon={<DeleteIcon />}
                         color="error"
-                        onClick={() => {
-                            if (modalVerdieping) {
-                                deleteVerdieping(modalVerdieping.id)
-                                setModalOpen(false)
-                                onChange?.()
-                            }
-                        }}
+                        onClick={() => selectedVerdieping && handleDelete(selectedVerdieping.id)}
                     >
                         Verwijderen
                     </Button>
-                    <Button onClick={() => setModalOpen(false)}>Sluiten</Button>
+                    <Button
+                        startIcon={<EditIcon />}
+                        variant="contained"
+                        onClick={() => selectedVerdieping && handleEdit(selectedVerdieping)}
+                    >
+                        Bewerken
+                    </Button>
                 </DialogActions>
             </Dialog>
         </Box>

@@ -12,6 +12,7 @@ import { useUser } from "./context/UserContext.ts"
 import LoginScreen from "./components/LoginScreen.tsx"
 import { VerdiepingenPage } from "./pages/VerdiepingenPage.tsx"
 import { HomePage } from "./pages/HomePage.tsx"
+import { FloorplanPage } from "./pages/FloorplanPage.tsx"
 
 axios.defaults.baseURL = 'http://localhost:3001'
 const queryClient = new QueryClient()
@@ -33,6 +34,7 @@ function MainApp() {
             <Box component="main" sx={{ flexGrow: 1, width: '100%', maxWidth: '1400px', mx: 'auto', px: 3, pt: `${HEADER_HEIGHT}px` }}>
                 <Routes>
                     <Route path="/verdiepingen" element={<VerdiepingenPage />} />
+                    <Route path="/plattegrond" element={<FloorplanPage />} />
                     <Route path="/home" element={<HomePage />} />
                     <Route path="/" element={<Navigate to="/home" />} />
                 </Routes>
