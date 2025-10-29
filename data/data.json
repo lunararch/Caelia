@@ -123,23 +123,51 @@
         "volume": 21,
         "playlist": "rock"
       }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s1",
+      "naam": "Filmavond",
+      "controls": [
+        {
+          "controlId": "c1",
+          "waarde": {
+            "on_off": "on",
+            "brightness": 30
+          }
+        },
+        {
+          "controlId": "c3",
+          "waarde": {
+            "temperature_setpoint_cool": 20,
+            "system_mode": "cool"
+          }
+        }
+      ],
+      "image": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400",
+      "omschrijving": "Woonkamer gezellig en warm met alle deuren op slot"
     },
     {
-      "id": "5906",
-      "naam": "test",
-      "type": "audio",
-      "upc": "4567832587638",
-      "kamerId": "3559",
-      "x": 0,
-      "y": 0,
-      "defaultWaarde": {
-        "volume": 20,
-        "playlist": "classic"
-      },
-      "waarde": {
-        "volume": 20,
-        "playlist": "classic"
-      }
+      "id": "s2",
+      "naam": "Opstaan",
+      "controls": [
+        {
+          "controlId": "c1",
+          "waarde": {
+            "on_off": "on",
+            "brightness": 100
+          }
+        },
+        {
+          "controlId": "c3",
+          "waarde": {
+            "temperature_setpoint_cool": 22,
+            "system_mode": "heat"
+          }
+        }
+      ],
+      "omschrijving": "Lichten aan en verwarming op 22 graden"
     }
   ]
 }
