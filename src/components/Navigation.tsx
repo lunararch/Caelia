@@ -4,7 +4,9 @@ import LayersIcon from '@mui/icons-material/Layers'
 import MapIcon from '@mui/icons-material/Map'
 import TheaterComedyIcon from '@mui/icons-material/TheaterComedy'
 import ScheduleIcon from '@mui/icons-material/Schedule'
+import TuneIcon from '@mui/icons-material/Tune'
 import { Link } from "react-router"
+import { useUser } from '../context/UserContext'
 
 interface NavigationProps {
     isOpen: boolean
@@ -12,16 +14,25 @@ interface NavigationProps {
 }
 
 export function Navigation({ isOpen, onClose }: NavigationProps) {
+    const { user } = useUser()
+    
+    const menuItems = [
+        { label: 'Home', link: '/', icon: <HomeIcon />, roles: ['admin', 'gebruiker'] },
+        { label: 'Mijn Controls', link: '/controls', icon: <TuneIcon />, roles: ['gebruiker'] },
+        { label: 'Plattegrond Weergave', link: '/plattegrond', icon: <MapIcon />, roles: ['admin', 'gebruiker'] },
+        { label: 'Scènes Beheren', link: '/scenes', icon: <TheaterComedyIcon />, roles: ['admin', 'gebruiker'] },
+        { label: 'Verdiepingen Beheren', link: '/verdiepingen', icon: <LayersIcon />, roles: ['admin'] },
+        { label: 'Tijdsloten Beheren', link: '/tijdsloten', icon: <ScheduleIcon />, roles: ['admin'] },
+    ]
+    
+    const filteredMenuItems = menuItems.filter(item => 
+        !user || item.roles.includes(user.role)
+    )
+    
     return (
         <Drawer open={isOpen} onClose={onClose}>
             <List sx={{ width: 250 }}>
-                {[
-                    { label: 'Home', link: '/', icon: <HomeIcon /> },
-                    { label: 'Verdiepingen Beheren', link: '/verdiepingen', icon: <LayersIcon /> },
-                    { label: 'Plattegrond Weergave', link: '/plattegrond', icon: <MapIcon /> },
-                    { label: 'Scènes Beheren', link: '/scenes', icon: <TheaterComedyIcon /> },
-                    { label: 'Tijdsloten Beheren', link: '/tijdsloten', icon: <ScheduleIcon /> },
-                ].map((menuItem) => (
+                {filteredMenuItems.map((menuItem) => (
                     <ListItem disableGutters key={menuItem.link}>
                         <ListItemButton component={Link} to={menuItem.link} onClick={onClose}>
                             <ListItemIcon>{menuItem.icon}</ListItemIcon>

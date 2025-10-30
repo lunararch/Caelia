@@ -120,7 +120,7 @@
         "playlist": "rock"
       },
       "waarde": {
-        "volume": 20,
+        "volume": 21,
         "playlist": "rock"
       }
     }
@@ -129,7 +129,9 @@
     {
       "id": "s1",
       "naam": "Filmavond",
-      "kamerIds": ["2"],
+      "kamerIds": [
+        "2"
+      ],
       "controls": [
         {
           "controlId": "c1",
@@ -145,7 +147,9 @@
     {
       "id": "s2",
       "naam": "Opstaan",
-      "kamerIds": ["1"],
+      "kamerIds": [
+        "1"
+      ],
       "controls": [
         {
           "controlId": "c3",
@@ -160,7 +164,9 @@
     {
       "id": "8805",
       "naam": "test",
-      "kamerIds": ["3559"],
+      "kamerIds": [
+        "3559"
+      ],
       "controls": [
         {
           "controlId": "faa6",

@@ -6,7 +6,7 @@ import LockIcon from '@mui/icons-material/Lock'
 import VolumeUpIcon from '@mui/icons-material/VolumeUp'
 import type { Control, ControlType } from '../model/control.ts'
 
-const getControlIcon = (type: ControlType) => {
+export const getControlIcon = (type: ControlType) => {
     switch(type) {
         case 'licht': return <LightbulbIcon />
         case 'verwarming': return <ThermostatIcon />
@@ -16,7 +16,7 @@ const getControlIcon = (type: ControlType) => {
     }
 }
 
-const getControlColor = (type: ControlType) => {
+export const getControlColor = (type: ControlType) => {
     const colors: Record<ControlType, string> = {
         licht: '#FFC107',
         verwarming: '#FF5722',
@@ -126,5 +126,3 @@ export function ControlCard({ control, onEdit }: ControlCardProps) {
         </Card>
     )
 }
-
-export { getControlIcon, getControlColor }

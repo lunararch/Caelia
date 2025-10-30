@@ -23,7 +23,9 @@ import LightbulbIcon from '@mui/icons-material/Lightbulb'
 import ThermostatIcon from '@mui/icons-material/Thermostat'
 import LockIcon from '@mui/icons-material/Lock'
 import VolumeUpIcon from '@mui/icons-material/VolumeUp'
-import type { ControlType } from '../model/control.ts'
+import type { ControlType, Control } from '../model/control.ts'
+import { ControlInteractionDialog } from '../components/ControlInteractionDialog.tsx'
+import { useUser } from '../context/UserContext.ts'
 
 const getControlIcon = (type: ControlType) => {
     switch(type) {
@@ -45,7 +47,7 @@ const getControlColor = (type: ControlType) => {
     return colors[type]
 }
 
-function KamerFloorplanView({ kamerId, kamer }: { kamerId: string, kamer: any }) {
+function KamerFloorplanView({ kamerId, kamer, onControlClick }: { kamerId: string, kamer: any, onControlClick: (control: Control) => void }) {
     const { controls } = useControls(kamerId)
 
     return (
@@ -94,6 +96,7 @@ function KamerFloorplanView({ kamerId, kamer }: { kamerId: string, kamer: any })
                 <Tooltip key={c.id} title={`${c.naam} (${c.type})`} arrow placement="top">
                     <IconButton
                         size="small"
+                        onClick={() => onControlClick(c)}
                         sx={{
                             position: 'absolute',
                             left: c.x,
@@ -123,6 +126,8 @@ function KamerFloorplanView({ kamerId, kamer }: { kamerId: string, kamer: any })
 export function FloorplanPage() {
     const { verdiepingen, isLoading, isError } = useVerdiepingen()
     const [selectedVerdiepingId, setSelectedVerdiepingId] = useState<string>('')
+    const [selectedControl, setSelectedControl] = useState<Control | null>(null)
+    const { user } = useUser()
 
     const selectedVerdieping = verdiepingen?.find(v => v.id === selectedVerdiepingId)
     const { kamers } = useKamers(selectedVerdiepingId || '')
@@ -133,6 +138,13 @@ export function FloorplanPage() {
     // Set default selection to first floor if not set
     if (verdiepingen.length > 0 && !selectedVerdiepingId) {
         setSelectedVerdiepingId(verdiepingen[0].id)
+    }
+    
+    const handleControlClick = (control: Control) => {
+        // Only allow interaction for regular users
+        if (user?.role === 'gebruiker') {
+            setSelectedControl(control)
+        }
     }
 
     return (
@@ -207,7 +219,7 @@ export function FloorplanPage() {
                             }}
                         >
                             {kamers?.map(k => (
-                                <KamerFloorplanView key={k.id} kamerId={k.id} kamer={k} />
+                                <KamerFloorplanView key={k.id} kamerId={k.id} kamer={k} onControlClick={handleControlClick} />
                             ))}
                             
                             {(!kamers || kamers.length === 0) && (
@@ -255,6 +267,12 @@ export function FloorplanPage() {
                     </Paper>
                 )}
             </Stack>
+            
+            <ControlInteractionDialog
+                open={selectedControl !== null}
+                control={selectedControl}
+                onClose={() => setSelectedControl(null)}
+            />
         </Box>
     )
 }

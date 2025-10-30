@@ -15,6 +15,7 @@ import { HomePage } from "./pages/HomePage.tsx"
 import { FloorplanPage } from "./pages/FloorplanPage.tsx"
 import ScenesAdmin from "./components/ScenesAdmin.tsx"
 import TimeslotsAdmin from "./components/TimeslotsAdmin.tsx"
+import ControlsDashboard from "./components/ControlsDashboard.tsx"
 import { useTimeslotPolling } from "./hooks/useTimeslotPolling.ts"
 
 axios.defaults.baseURL = 'http://localhost:3001'
@@ -39,6 +40,7 @@ function MainApp() {
                 <Routes>
                     <Route path="/verdiepingen" element={<VerdiepingenPage />} />
                     <Route path="/plattegrond" element={<FloorplanPage />} />
+                    <Route path="/controls" element={<ControlsDashboard />} />
                     <Route path="/scenes" element={<ScenesAdmin />} />
                     <Route path="/tijdsloten" element={<TimeslotsAdmin />} />
                     <Route path="/home" element={<HomePage />} />
