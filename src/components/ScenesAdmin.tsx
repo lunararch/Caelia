@@ -36,10 +36,7 @@ import {
     Checkbox,
     Paper,
     Collapse,
-    FormControl,
-    InputLabel,
-    Select,
-    MenuItem
+    FormControl
 } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import EditIcon from '@mui/icons-material/Edit'
@@ -68,7 +65,7 @@ export default function ScenesAdmin() {
 
     const [form, setForm] = useState<SceneForm>({
         naam: '',
-        kamerId: '',
+        kamerIds: [],
         controls: [],
         image: '',
         omschrijving: ''
@@ -121,7 +118,7 @@ export default function ScenesAdmin() {
     const resetForm = () => {
         setForm({
             naam: '',
-            kamerId: '',
+            kamerIds: [],
             controls: [],
             image: '',
             omschrijving: ''
@@ -135,7 +132,7 @@ export default function ScenesAdmin() {
     const handleEdit = (scene: Scene) => {
         setForm({
             naam: scene.naam,
-            kamerId: scene.kamerId,
+            kamerIds: scene.kamerIds,
             controls: scene.controls,
             image: scene.image || '',
             omschrijving: scene.omschrijving || ''
@@ -275,13 +272,17 @@ export default function ScenesAdmin() {
                             <Typography variant="h6" gutterBottom>
                                 {scene.naam}
                             </Typography>
-                            <Chip 
-                                label={kamers?.find(k => k.id === scene.kamerId)?.naam || 'Onbekende kamer'}
-                                size="small"
-                                color="primary"
-                                variant="outlined"
-                                sx={{ mb: 1 }}
-                            />
+                            <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', mb: 1 }}>
+                                {scene.kamerIds.map(kamerId => (
+                                    <Chip 
+                                        key={kamerId}
+                                        label={kamers?.find(k => k.id === kamerId)?.naam || 'Onbekende kamer'}
+                                        size="small"
+                                        color="primary"
+                                        variant="outlined"
+                                    />
+                                ))}
+                            </Box>
                             {scene.omschrijving && (
                                 <Typography variant="body2" color="text.secondary" sx={{ mb: 2, mt: 1 }}>
                                     {scene.omschrijving}
@@ -408,25 +409,37 @@ export default function ScenesAdmin() {
                                 autoFocus
                             />
                             
-                            <FormControl fullWidth required>
-                                <InputLabel>Kamer</InputLabel>
-                                <Select
-                                    value={form.kamerId}
-                                    label="Kamer"
-                                    onChange={e => {
-                                        setForm(f => ({ ...f, kamerId: e.target.value }))
-                                        // Reset selected controls when room changes
-                                        setSelectedControls(new Set())
-                                        setControlValues(new Map())
-                                    }}
-                                >
+                            <Box>
+                                <Typography variant="subtitle2" gutterBottom>
+                                    Selecteer Kamers *
+                                </Typography>
+                                <Paper variant="outlined" sx={{ p: 2, maxHeight: 200, overflow: 'auto' }}>
                                     {kamers?.map(kamer => (
-                                        <MenuItem key={kamer.id} value={kamer.id}>
-                                            {kamer.naam}
-                                        </MenuItem>
+                                        <FormControl key={kamer.id} component="fieldset" sx={{ display: 'block' }}>
+                                            <Stack direction="row" alignItems="center">
+                                                <Checkbox
+                                                    checked={form.kamerIds.includes(kamer.id)}
+                                                    onChange={(e) => {
+                                                        const newKamerIds = e.target.checked
+                                                            ? [...form.kamerIds, kamer.id]
+                                                            : form.kamerIds.filter(id => id !== kamer.id)
+                                                        setForm(f => ({ ...f, kamerIds: newKamerIds }))
+                                                        // Reset selected controls when rooms change
+                                                        setSelectedControls(new Set())
+                                                        setControlValues(new Map())
+                                                    }}
+                                                />
+                                                <Typography>{kamer.naam}</Typography>
+                                            </Stack>
+                                        </FormControl>
                                     ))}
-                                </Select>
-                            </FormControl>
+                                </Paper>
+                                {form.kamerIds.length > 0 && (
+                                    <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
+                                        {form.kamerIds.length} kamer(s) geselecteerd
+                                    </Typography>
+                                )}
+                            </Box>
                             
                             <TextField
                                 label="Afbeelding URL"
@@ -453,24 +466,25 @@ export default function ScenesAdmin() {
                                 Selecteer Controls voor deze Scène
                             </Typography>
 
-                            {!form.kamerId && (
+                            {form.kamerIds.length === 0 && (
                                 <Alert severity="info">
-                                    Selecteer eerst een kamer om controls te kunnen kiezen.
+                                    Selecteer eerst één of meer kamers om controls te kunnen kiezen.
                                 </Alert>
                             )}
 
-                            {form.kamerId && (!controls || controls.filter(c => c.kamerId === form.kamerId).length === 0) && (
+                            {form.kamerIds.length > 0 && (!controls || controls.filter(c => form.kamerIds.includes(c.kamerId)).length === 0) && (
                                 <Alert severity="warning">
-                                    Geen controls beschikbaar in de geselecteerde kamer. Voeg eerst controls toe aan deze kamer.
+                                    Geen controls beschikbaar in de geselecteerde kamer(s). Voeg eerst controls toe aan deze kamer(s).
                                 </Alert>
                             )}
 
-                            {form.kamerId && (
+                            {form.kamerIds.length > 0 && (
                                 <List sx={{ maxHeight: 400, overflow: 'auto' }}>
-                                    {controls?.filter(c => c.kamerId === form.kamerId).map(control => {
+                                    {controls?.filter(c => form.kamerIds.includes(c.kamerId)).map(control => {
                                     const isSelected = selectedControls.has(control.id)
                                     const isExpanded = expandedControls.has(control.id)
                                     const currentValue = controlValues.get(control.id) || control.defaultWaarde
+                                    const kamerNaam = kamers?.find(k => k.id === control.kamerId)?.naam || 'Onbekend'
 
                                     return (
                                         <Paper key={control.id} sx={{ mb: 1 }} variant="outlined">
@@ -491,7 +505,7 @@ export default function ScenesAdmin() {
                                                 </Box>
                                                 <ListItemText
                                                     primary={control.naam}
-                                                    secondary={`Type: ${control.type}`}
+                                                    secondary={`Type: ${control.type} • Kamer: ${kamerNaam}`}
                                                 />
                                                 {isSelected && (
                                                     <ListItemSecondaryAction>
@@ -539,7 +553,7 @@ export default function ScenesAdmin() {
                             type="submit" 
                             variant="contained" 
                             startIcon={editId ? <EditIcon /> : <AddIcon />}
-                            disabled={!form.naam || !form.kamerId || selectedControls.size === 0}
+                            disabled={!form.naam || form.kamerIds.length === 0 || selectedControls.size === 0}
                         >
                             {editId ? 'Opslaan' : 'Toevoegen'}
                         </Button>

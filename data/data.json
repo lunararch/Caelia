@@ -129,7 +129,7 @@
     {
       "id": "s1",
       "naam": "Filmavond",
-      "kamerId": "2",
+      "kamerIds": ["2"],
       "controls": [
         {
           "controlId": "c1",
@@ -145,7 +145,7 @@
     {
       "id": "s2",
       "naam": "Opstaan",
-      "kamerId": "1",
+      "kamerIds": ["1"],
       "controls": [
         {
           "controlId": "c3",
@@ -160,7 +160,7 @@
     {
       "id": "8805",
       "naam": "test",
-      "kamerId": "3559",
+      "kamerIds": ["3559"],
       "controls": [
         {
           "controlId": "faa6",

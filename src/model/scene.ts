@@ -8,7 +8,7 @@ export interface SceneControl {
 export interface Scene {
     id: string;
     naam: string;
-    kamerId: string;
+    kamerIds: string[];
     controls: SceneControl[];
     image?: string;
     omschrijving?: string;
