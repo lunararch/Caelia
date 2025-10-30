@@ -120,7 +120,7 @@
         "playlist": "rock"
       },
       "waarde": {
-        "volume": 21,
+        "volume": 20,
         "playlist": "rock"
       }
     }
@@ -129,6 +129,7 @@
     {
       "id": "s1",
       "naam": "Filmavond",
+      "kamerId": "2",
       "controls": [
         {
           "controlId": "c1",
@@ -136,29 +137,16 @@
             "on_off": "on",
             "brightness": 30
           }
-        },
-        {
-          "controlId": "c3",
-          "waarde": {
-            "temperature_setpoint_cool": 20,
-            "system_mode": "cool"
-          }
         }
       ],
       "image": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400",
-      "omschrijving": "Woonkamer gezellig en warm met alle deuren op slot"
+      "omschrijving": "Woonkamer gezellig en warm"
     },
     {
       "id": "s2",
       "naam": "Opstaan",
+      "kamerId": "1",
       "controls": [
-        {
-          "controlId": "c1",
-          "waarde": {
-            "on_off": "on",
-            "brightness": 100
-          }
-        },
         {
           "controlId": "c3",
           "waarde": {
@@ -167,7 +155,37 @@
           }
         }
       ],
-      "omschrijving": "Lichten aan en verwarming op 22 graden"
+      "omschrijving": "Verwarming op 22 graden"
+    },
+    {
+      "id": "8805",
+      "naam": "test",
+      "kamerId": "3559",
+      "controls": [
+        {
+          "controlId": "faa6",
+          "waarde": {
+            "volume": 20,
+            "playlist": "rock"
+          }
+        }
+      ],
+      "image": "",
+      "omschrijving": ""
+    }
+  ],
+  "timeslots": [
+    {
+      "id": "t1",
+      "sceneId": "s2",
+      "startTime": "07:00",
+      "endTime": "10:00"
+    },
+    {
+      "id": "t2",
+      "sceneId": "s1",
+      "startTime": "19:00",
+      "endTime": "23:00"
     }
   ]
 }

@@ -1,6 +1,11 @@
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useScenes, useAddScene, useUpdateScene, useDeleteScene } from '../hooks/useScenes.ts'
 import { useControls } from '../hooks/useControls.ts'
+import { useKamers } from '../hooks/useKamers.ts'
+import { useTimeslots } from '../hooks/useTimeslots.ts'
+import { useTimeslotPolling } from '../hooks/useTimeslotPolling.ts'
+import { activateScene } from '../services/sceneActivationService.ts'
 import type { Scene, SceneControl } from '../model/scene.ts'
 import type { Control, ControlValue } from '../model/control.ts'
 import {
@@ -30,7 +35,11 @@ import {
     ListItemSecondaryAction,
     Checkbox,
     Paper,
-    Collapse
+    Collapse,
+    FormControl,
+    InputLabel,
+    Select,
+    MenuItem
 } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import EditIcon from '@mui/icons-material/Edit'
@@ -39,20 +48,27 @@ import CloseIcon from '@mui/icons-material/Close'
 import TheaterComedyIcon from '@mui/icons-material/TheaterComedy'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import ExpandLessIcon from '@mui/icons-material/ExpandLess'
+import ScheduleIcon from '@mui/icons-material/Schedule'
+import PlayArrowIcon from '@mui/icons-material/PlayArrow'
 import { getControlIcon, getControlColor } from './ControlCard'
 import { ControlFormFields } from './ControlFormFields'
 
 type SceneForm = Omit<Scene, 'id'>
 
 export default function ScenesAdmin() {
+    const queryClient = useQueryClient()
     const { scenes, isLoading, isError } = useScenes()
     const { controls } = useControls()
+    const { kamers } = useKamers()
+    const { timeslots } = useTimeslots()
+    const { activeSceneId } = useTimeslotPolling()
     const { addScene } = useAddScene()
     const { updateScene } = useUpdateScene()
     const { deleteScene } = useDeleteScene()
 
     const [form, setForm] = useState<SceneForm>({
         naam: '',
+        kamerId: '',
         controls: [],
         image: '',
         omschrijving: ''
@@ -64,6 +80,20 @@ export default function ScenesAdmin() {
     const [selectedControls, setSelectedControls] = useState<Set<string>>(new Set())
     const [controlValues, setControlValues] = useState<Map<string, ControlValue>>(new Map())
     const [expandedControls, setExpandedControls] = useState<Set<string>>(new Set())
+    const [activatingSceneId, setActivatingSceneId] = useState<string | null>(null)
+
+    const handleActivateScene = async (scene: Scene) => {
+        setActivatingSceneId(scene.id)
+        try {
+            await activateScene(scene)
+            // Invalidate controls query to refresh the UI with updated values
+            await queryClient.invalidateQueries({ queryKey: ['controls'] })
+        } catch (error) {
+            console.error('Failed to activate scene:', error)
+        } finally {
+            setActivatingSceneId(null)
+        }
+    }
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
@@ -91,6 +121,7 @@ export default function ScenesAdmin() {
     const resetForm = () => {
         setForm({
             naam: '',
+            kamerId: '',
             controls: [],
             image: '',
             omschrijving: ''
@@ -104,6 +135,7 @@ export default function ScenesAdmin() {
     const handleEdit = (scene: Scene) => {
         setForm({
             naam: scene.naam,
+            kamerId: scene.kamerId,
             controls: scene.controls,
             image: scene.image || '',
             omschrijving: scene.omschrijving || ''
@@ -189,9 +221,34 @@ export default function ScenesAdmin() {
                 gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1fr 1fr 1fr' }, 
                 gap: 3 
             }}>
-                {scenes?.map(scene => (
-                    <Card key={scene.id} elevation={3}>
-                        {scene.image ? (
+                {scenes?.map(scene => {
+                    const isActive = activeSceneId === scene.id
+                    
+                    return (
+                        <Card 
+                            key={scene.id} 
+                            elevation={3}
+                            sx={{
+                                border: isActive ? 3 : 0,
+                                borderColor: isActive ? 'success.main' : 'transparent',
+                                position: 'relative'
+                            }}
+                        >
+                            {isActive && (
+                                <Chip 
+                                    label="ACTIEF VIA TIJDSLOT" 
+                                    color="success" 
+                                    size="small"
+                                    sx={{ 
+                                        position: 'absolute', 
+                                        top: 8, 
+                                        right: 8, 
+                                        zIndex: 1,
+                                        fontWeight: 'bold'
+                                    }}
+                                />
+                            )}
+                            {scene.image ? (
                             <CardMedia
                                 component="img"
                                 height="200"
@@ -218,12 +275,19 @@ export default function ScenesAdmin() {
                             <Typography variant="h6" gutterBottom>
                                 {scene.naam}
                             </Typography>
+                            <Chip 
+                                label={kamers?.find(k => k.id === scene.kamerId)?.naam || 'Onbekende kamer'}
+                                size="small"
+                                color="primary"
+                                variant="outlined"
+                                sx={{ mb: 1 }}
+                            />
                             {scene.omschrijving && (
-                                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                                <Typography variant="body2" color="text.secondary" sx={{ mb: 2, mt: 1 }}>
                                     {scene.omschrijving}
                                 </Typography>
                             )}
-                            <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                            <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2 }}>
                                 {scene.controls.map(sc => {
                                     const control = getControl(sc.controlId)
                                     return control ? (
@@ -240,8 +304,39 @@ export default function ScenesAdmin() {
                                     ) : null
                                 })}
                             </Box>
+                            {timeslots && timeslots.filter(t => t.sceneId === scene.id).length > 0 && (
+                                <Box sx={{ mt: 1 }}>
+                                    <Divider sx={{ mb: 1 }} />
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+                                        <ScheduleIcon fontSize="small" color="action" />
+                                        <Typography variant="caption" color="text.secondary">
+                                            Gekoppelde tijdsloten:
+                                        </Typography>
+                                    </Box>
+                                    {timeslots.filter(t => t.sceneId === scene.id).map(timeslot => (
+                                        <Chip 
+                                            key={timeslot.id}
+                                            size="small"
+                                            icon={<ScheduleIcon />}
+                                            label={`${timeslot.startTime} - ${timeslot.endTime}`}
+                                            sx={{ mr: 0.5, mb: 0.5 }}
+                                            color="primary"
+                                            variant="outlined"
+                                        />
+                                    ))}
+                                </Box>
+                            )}
                         </CardContent>
                         <CardActions>
+                            <Button 
+                                size="small" 
+                                color="success"
+                                startIcon={<PlayArrowIcon />}
+                                onClick={() => handleActivateScene(scene)}
+                                disabled={activatingSceneId === scene.id}
+                            >
+                                {activatingSceneId === scene.id ? 'Activeren...' : 'Activeren'}
+                            </Button>
                             <Button 
                                 size="small" 
                                 startIcon={<EditIcon />}
@@ -259,7 +354,7 @@ export default function ScenesAdmin() {
                             </Button>
                         </CardActions>
                     </Card>
-                ))}
+                )})}
             </Box>
 
             {(!scenes || scenes.length === 0) && (
@@ -313,6 +408,26 @@ export default function ScenesAdmin() {
                                 autoFocus
                             />
                             
+                            <FormControl fullWidth required>
+                                <InputLabel>Kamer</InputLabel>
+                                <Select
+                                    value={form.kamerId}
+                                    label="Kamer"
+                                    onChange={e => {
+                                        setForm(f => ({ ...f, kamerId: e.target.value }))
+                                        // Reset selected controls when room changes
+                                        setSelectedControls(new Set())
+                                        setControlValues(new Map())
+                                    }}
+                                >
+                                    {kamers?.map(kamer => (
+                                        <MenuItem key={kamer.id} value={kamer.id}>
+                                            {kamer.naam}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                            
                             <TextField
                                 label="Afbeelding URL"
                                 value={form.image}
@@ -338,14 +453,21 @@ export default function ScenesAdmin() {
                                 Selecteer Controls voor deze Scène
                             </Typography>
 
-                            {(!controls || controls.length === 0) && (
+                            {!form.kamerId && (
                                 <Alert severity="info">
-                                    Geen controls beschikbaar. Voeg eerst controls toe aan kamers.
+                                    Selecteer eerst een kamer om controls te kunnen kiezen.
                                 </Alert>
                             )}
 
-                            <List sx={{ maxHeight: 400, overflow: 'auto' }}>
-                                {controls?.map(control => {
+                            {form.kamerId && (!controls || controls.filter(c => c.kamerId === form.kamerId).length === 0) && (
+                                <Alert severity="warning">
+                                    Geen controls beschikbaar in de geselecteerde kamer. Voeg eerst controls toe aan deze kamer.
+                                </Alert>
+                            )}
+
+                            {form.kamerId && (
+                                <List sx={{ maxHeight: 400, overflow: 'auto' }}>
+                                    {controls?.filter(c => c.kamerId === form.kamerId).map(control => {
                                     const isSelected = selectedControls.has(control.id)
                                     const isExpanded = expandedControls.has(control.id)
                                     const currentValue = controlValues.get(control.id) || control.defaultWaarde
@@ -398,7 +520,8 @@ export default function ScenesAdmin() {
                                         </Paper>
                                     )
                                 })}
-                            </List>
+                                </List>
+                            )}
 
                             {selectedControls.size > 0 && (
                                 <Alert severity="info">
@@ -416,7 +539,7 @@ export default function ScenesAdmin() {
                             type="submit" 
                             variant="contained" 
                             startIcon={editId ? <EditIcon /> : <AddIcon />}
-                            disabled={!form.naam || selectedControls.size === 0}
+                            disabled={!form.naam || !form.kamerId || selectedControls.size === 0}
                         >
                             {editId ? 'Opslaan' : 'Toevoegen'}
                         </Button>

@@ -14,6 +14,8 @@ import { VerdiepingenPage } from "./pages/VerdiepingenPage.tsx"
 import { HomePage } from "./pages/HomePage.tsx"
 import { FloorplanPage } from "./pages/FloorplanPage.tsx"
 import ScenesAdmin from "./components/ScenesAdmin.tsx"
+import TimeslotsAdmin from "./components/TimeslotsAdmin.tsx"
+import { useTimeslotPolling } from "./hooks/useTimeslotPolling.ts"
 
 axios.defaults.baseURL = 'http://localhost:3001'
 const queryClient = new QueryClient()
@@ -21,6 +23,8 @@ const queryClient = new QueryClient()
 function MainApp() {
     const { user } = useUser()
     const [isNavigationOpen, setIsNavigationOpen] = useState(false)
+
+    useTimeslotPolling()
 
     const HEADER_HEIGHT = 80
 
@@ -36,6 +40,7 @@ function MainApp() {
                     <Route path="/verdiepingen" element={<VerdiepingenPage />} />
                     <Route path="/plattegrond" element={<FloorplanPage />} />
                     <Route path="/scenes" element={<ScenesAdmin />} />
+                    <Route path="/tijdsloten" element={<TimeslotsAdmin />} />
                     <Route path="/home" element={<HomePage />} />
                     <Route path="/" element={<Navigate to="/home" />} />
                 </Routes>
