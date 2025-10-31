@@ -213,7 +213,7 @@
         "brightness": 40
       },
       "waarde": {
-        "on_off": "off",
+        "on_off": "on",
         "brightness": 40
       }
     },
@@ -247,8 +247,8 @@
         "playlist": "pop"
       },
       "waarde": {
-        "volume": 11,
-        "playlist": "jazz"
+        "volume": 20,
+        "playlist": "classic"
       }
     },
     {
@@ -309,14 +309,21 @@
       "id": "s1",
       "naam": "Filmavond",
       "kamerIds": [
-        "2"
+        "2",
+        "dbeb"
       ],
       "controls": [
         {
-          "controlId": "c1",
+          "controlId": "29f3",
           "waarde": {
             "on_off": "on",
-            "brightness": 30
+            "brightness": 15
+          }
+        },
+        {
+          "controlId": "26ed",
+          "waarde": {
+            "temperature": 22
           }
         }
       ],
@@ -331,32 +338,27 @@
       ],
       "controls": [
         {
-          "controlId": "c3",
-          "waarde": {
-            "temperature_setpoint_cool": 22,
-            "system_mode": "heat"
-          }
-        }
-      ],
-      "omschrijving": "Verwarming op 22 graden"
-    },
-    {
-      "id": "8805",
-      "naam": "test",
-      "kamerIds": [
-        "3559"
-      ],
-      "controls": [
-        {
-          "controlId": "faa6",
+          "controlId": "791e",
           "waarde": {
             "volume": 20,
-            "playlist": "rock"
+            "playlist": "electronic"
+          }
+        },
+        {
+          "controlId": "1f3b",
+          "waarde": {
+            "locked": false
+          }
+        },
+        {
+          "controlId": "68a0",
+          "waarde": {
+            "locked": false
           }
         }
       ],
       "image": "",
-      "omschrijving": ""
+      "omschrijving": "Verwarming op 22 graden"
     },
     {
       "id": "d4d1",
@@ -368,7 +370,7 @@
         {
           "controlId": "29f3",
           "waarde": {
-            "on_off": "off",
+            "on_off": "on",
             "brightness": 40
           }
         },
@@ -381,8 +383,8 @@
         {
           "controlId": "0856",
           "waarde": {
-            "volume": 11,
-            "playlist": "jazz"
+            "volume": 20,
+            "playlist": "classic"
           }
         }
       ],

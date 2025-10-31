@@ -28,6 +28,7 @@ import {
     Fab,
     CircularProgress,
     Chip,
+    Snackbar,
     Avatar,
     List,
     ListItem,
@@ -78,6 +79,11 @@ export default function ScenesAdmin() {
     const [controlValues, setControlValues] = useState<Map<string, ControlValue>>(new Map())
     const [expandedControls, setExpandedControls] = useState<Set<string>>(new Set())
     const [activatingSceneId, setActivatingSceneId] = useState<string | null>(null)
+    const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
+        open: false,
+        message: '',
+        severity: 'success'
+    })
 
     const handleActivateScene = async (scene: Scene) => {
         setActivatingSceneId(scene.id)
@@ -85,8 +91,18 @@ export default function ScenesAdmin() {
             await activateScene(scene)
             // Invalidate controls query to refresh the UI with updated values
             await queryClient.invalidateQueries({ queryKey: ['controls'] })
+            setSnackbar({
+                open: true,
+                message: `Scène "${scene.naam}" succesvol geactiveerd!`,
+                severity: 'success'
+            })
         } catch (error) {
             console.error('Failed to activate scene:', error)
+            setSnackbar({
+                open: true,
+                message: `Fout bij activeren van scène "${scene.naam}". Controleer of alle controls geldig zijn.`,
+                severity: 'error'
+            })
         } finally {
             setActivatingSceneId(null)
         }
@@ -220,6 +236,8 @@ export default function ScenesAdmin() {
             }}>
                 {scenes?.map(scene => {
                     const isActive = activeSceneId === scene.id
+                    const invalidControls = scene.controls.filter(sc => !getControl(sc.controlId))
+                    const hasInvalidControls = invalidControls.length > 0
                     
                     return (
                         <Card 
@@ -288,6 +306,14 @@ export default function ScenesAdmin() {
                                     {scene.omschrijving}
                                 </Typography>
                             )}
+                            
+                            {hasInvalidControls && (
+                                <Alert severity="warning" sx={{ mb: 2 }}>
+                                    Deze scène bevat {invalidControls.length} ongeldige control(s). 
+                                    Bewerk de scène om dit op te lossen.
+                                </Alert>
+                            )}
+                            
                             <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2 }}>
                                 {scene.controls.map(sc => {
                                     const control = getControl(sc.controlId)
@@ -302,7 +328,15 @@ export default function ScenesAdmin() {
                                                 color: getControlColor(control.type)
                                             }}
                                         />
-                                    ) : null
+                                    ) : (
+                                        <Chip 
+                                            key={sc.controlId}
+                                            size="small"
+                                            label="Ongeldig control"
+                                            color="error"
+                                            variant="outlined"
+                                        />
+                                    )
                                 })}
                             </Box>
                             {timeslots && timeslots.filter(t => t.sceneId === scene.id).length > 0 && (
@@ -583,6 +617,23 @@ export default function ScenesAdmin() {
                     </Button>
                 </DialogActions>
             </Dialog>
+            
+            {/* Success/Error Snackbar */}
+            <Snackbar
+                open={snackbar.open}
+                autoHideDuration={4000}
+                onClose={() => setSnackbar({ ...snackbar, open: false })}
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+            >
+                <Alert 
+                    onClose={() => setSnackbar({ ...snackbar, open: false })} 
+                    severity={snackbar.severity}
+                    variant="filled"
+                    sx={{ width: '100%' }}
+                >
+                    {snackbar.message}
+                </Alert>
+            </Snackbar>
         </Box>
     )
 }
