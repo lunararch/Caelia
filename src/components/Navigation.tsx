@@ -20,7 +20,7 @@ export function Navigation({ isOpen, onClose }: NavigationProps) {
         { label: 'Home', link: '/', icon: <HomeIcon />, roles: ['admin', 'gebruiker'] },
         { label: 'Mijn Controls', link: '/controls', icon: <TuneIcon />, roles: ['gebruiker'] },
         { label: 'Plattegrond Weergave', link: '/plattegrond', icon: <MapIcon />, roles: ['admin', 'gebruiker'] },
-        { label: 'Scènes Beheren', link: '/scenes', icon: <TheaterComedyIcon />, roles: ['admin', 'gebruiker'] },
+        { label: user?.role === 'admin' ? 'Scènes Beheren' : 'Mijn Scènes', link: '/scenes', icon: <TheaterComedyIcon />, roles: ['admin', 'gebruiker'] },
         { label: 'Verdiepingen Beheren', link: '/verdiepingen', icon: <LayersIcon />, roles: ['admin'] },
         { label: 'Tijdsloten Beheren', link: '/tijdsloten', icon: <ScheduleIcon />, roles: ['admin'] },
     ]

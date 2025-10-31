@@ -17,6 +17,7 @@ import ScenesAdmin from "./components/ScenesAdmin.tsx"
 import TimeslotsAdmin from "./components/TimeslotsAdmin.tsx"
 import ControlsDashboard from "./components/ControlsDashboard.tsx"
 import { useTimeslotPolling } from "./hooks/useTimeslotPolling.ts"
+import { ScenesPage } from "./pages/ScenesPage.tsx"
 
 axios.defaults.baseURL = 'http://localhost:3001'
 const queryClient = new QueryClient()
@@ -41,7 +42,9 @@ function MainApp() {
                     <Route path="/verdiepingen" element={<VerdiepingenPage />} />
                     <Route path="/plattegrond" element={<FloorplanPage />} />
                     <Route path="/controls" element={<ControlsDashboard />} />
-                    <Route path="/scenes" element={<ScenesAdmin />} />
+                    <Route path="/scenes/admin" element={<ScenesAdmin />} />
+                    <Route path="/scenes/user" element={<ScenesPage />} />
+                    <Route path="/scenes" element={user.role === 'admin' ? <Navigate to="/scenes/admin" /> : <Navigate to="/scenes/user" />} />
                     <Route path="/tijdsloten" element={<TimeslotsAdmin />} />
                     <Route path="/home" element={<HomePage />} />
                     <Route path="/" element={<Navigate to="/home" />} />

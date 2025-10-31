@@ -118,7 +118,8 @@ export default function ScenesAdmin() {
 
         const sceneData = {
             ...form,
-            controls: sceneControls
+            controls: sceneControls,
+            isGlobal: true  // Admin-created scenes are always global
         }
         
         if (editId) {
