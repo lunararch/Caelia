@@ -23,9 +23,13 @@ import {
   Star as StarIcon,
   StarBorder as StarBorderIcon,
   LightMode as LightIcon,
+  LightModeOutlined as LightOutlinedIcon,
   Thermostat as ThermostatIcon,
   Lock as LockIcon,
+  LockOpen as LockOpenIcon,
   VolumeUp as AudioIcon,
+  VolumeOff as VolumeOffIcon,
+  VolumeMute as VolumeMuteIcon,
   FilterList as FilterIcon,
 } from '@mui/icons-material';
 import { useControls, useUpdateControl } from '../hooks/useControls';
@@ -48,6 +52,8 @@ export default function ControlsDashboard() {
     const saved = localStorage.getItem('control-favorites');
     return saved ? new Set(JSON.parse(saved)) : new Set();
   });
+  
+  const [localSliderValues, setLocalSliderValues] = useState<Map<string, number>>(new Map());
 
   const toggleFavorite = (controlId: string) => {
     setFavorites(prev => {
@@ -62,11 +68,9 @@ export default function ControlsDashboard() {
     });
   };
 
-  // Filter controls based on search and filters
   const getFilteredControls = () => {
     let result = controls;
 
-    // Search by name
     if (searchQuery) {
       result = result.filter(c => 
         c.naam.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -75,23 +79,19 @@ export default function ControlsDashboard() {
       );
     }
 
-    // Filter by type
     if (filterType !== 'all') {
       result = result.filter(c => c.type === filterType);
     }
 
-    // Filter by kamer
     if (filterKamer !== 'all') {
       result = result.filter(c => c.kamerId === filterKamer);
     }
 
-    // Filter by verdieping
     if (filterVerdieping !== 'all') {
       const kamersInVerdieping = kamers.filter(k => k.verdiepingId === filterVerdieping).map(k => k.id);
       result = result.filter(c => kamersInVerdieping.includes(c.kamerId));
     }
 
-    // Filter by favorites
     if (showFavoritesOnly) {
       result = result.filter(c => favorites.has(c.id));
     }
@@ -111,12 +111,52 @@ export default function ControlsDashboard() {
     return verdiepingen.find(v => v.id === kamer.verdiepingId)?.naam || 'Onbekend';
   };
 
-  const getControlIcon = (type: ControlType) => {
-    switch (type) {
-      case 'licht': return <LightIcon />;
+  const getControlIcon = (control: Control) => {
+    switch (control.type) {
+      case 'licht': {
+        const value = control.waarde as { on_off: string; brightness: number };
+        return value.on_off === 'on' ? <LightIcon /> : <LightOutlinedIcon />;
+      }
       case 'verwarming': return <ThermostatIcon />;
-      case 'deurslot': return <LockIcon />;
-      case 'audio': return <AudioIcon />;
+      case 'deurslot': {
+        const value = control.waarde as { locked: boolean };
+        return value.locked ? <LockIcon /> : <LockOpenIcon />;
+      }
+      case 'audio': {
+        const value = control.waarde as { volume: number; playlist: string };
+        if (value.volume === 0) return <VolumeOffIcon />;
+        if (value.volume < 5) return <VolumeMuteIcon />;
+        return <AudioIcon />;
+      }
+    }
+  };
+
+  const getControlColor = (control: Control) => {
+    switch (control.type) {
+      case 'licht': {
+        const value = control.waarde as { on_off: string; brightness: number };
+        if (value.on_off === 'off') return '#9E9E9E';
+        const brightness = value.brightness / 100;
+        return `rgba(255, 193, 7, ${0.3 + brightness * 0.7})`;
+      }
+      case 'verwarming': {
+        const value = control.waarde as { temperature: number };
+        if (value.temperature <= 15) return '#2196F3';
+        if (value.temperature <= 18) return '#00BCD4';
+        if (value.temperature <= 21) return '#4CAF50';
+        if (value.temperature <= 24) return '#FF9800';
+        return '#F44336';
+      }
+      case 'deurslot': {
+        const value = control.waarde as { locked: boolean };
+        return value.locked ? '#607D8B' : '#8BC34A';
+      }
+      case 'audio': {
+        const value = control.waarde as { volume: number; playlist: string };
+        if (value.volume === 0) return '#9E9E9E';
+        if (value.volume < 10) return '#9C27B0';
+        return '#7B1FA2';
+      }
     }
   };
 
@@ -130,6 +170,9 @@ export default function ControlsDashboard() {
     switch (type) {
       case 'licht': {
         const lightValue = waarde as { on_off: string; brightness: number };
+        const sliderId = `${control.id}-brightness`;
+        const currentBrightness = localSliderValues.get(sliderId) ?? lightValue.brightness;
+        
         return (
           <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 1 }}>
             <FormControlLabel
@@ -147,14 +190,24 @@ export default function ControlsDashboard() {
             {lightValue.on_off === 'on' && (
               <Box sx={{ px: 2 }}>
                 <Typography variant="caption" color="text.secondary">
-                  Helderheid: {lightValue.brightness}%
+                  Helderheid: {currentBrightness}%
                 </Typography>
                 <Slider
-                  value={lightValue.brightness}
-                  onChange={(_, value) => handleControlUpdate(control, {
-                    ...lightValue,
-                    brightness: value as number
-                  })}
+                  value={currentBrightness}
+                  onChange={(_, value) => {
+                    setLocalSliderValues(prev => new Map(prev).set(sliderId, value as number));
+                  }}
+                  onChangeCommitted={(_, value) => {
+                    handleControlUpdate(control, {
+                      ...lightValue,
+                      brightness: value as number
+                    });
+                    setLocalSliderValues(prev => {
+                      const newMap = new Map(prev);
+                      newMap.delete(sliderId);
+                      return newMap;
+                    });
+                  }}
                   min={0}
                   max={100}
                   valueLabelDisplay="auto"
@@ -168,16 +221,29 @@ export default function ControlsDashboard() {
 
       case 'verwarming': {
         const tempValue = waarde as { temperature: number };
+        const sliderId = `${control.id}-temperature`;
+        const currentTemp = localSliderValues.get(sliderId) ?? tempValue.temperature;
+        
         return (
           <Box sx={{ flex: 1, px: 2 }}>
             <Typography variant="body2" sx={{ mb: 1 }}>
-              Temperatuur: {tempValue.temperature}°C
+              Temperatuur: {currentTemp}°C
             </Typography>
             <Slider
-              value={tempValue.temperature}
-              onChange={(_, value) => handleControlUpdate(control, {
-                temperature: value as number
-              })}
+              value={currentTemp}
+              onChange={(_, value) => {
+                setLocalSliderValues(prev => new Map(prev).set(sliderId, value as number));
+              }}
+              onChangeCommitted={(_, value) => {
+                handleControlUpdate(control, {
+                  temperature: value as number
+                });
+                setLocalSliderValues(prev => {
+                  const newMap = new Map(prev);
+                  newMap.delete(sliderId);
+                  return newMap;
+                });
+              }}
               min={10}
               max={30}
               valueLabelDisplay="auto"
@@ -211,6 +277,9 @@ export default function ControlsDashboard() {
 
       case 'audio': {
         const audioValue = waarde as { volume: number; playlist: string };
+        const sliderId = `${control.id}-volume`;
+        const currentVolume = localSliderValues.get(sliderId) ?? audioValue.volume;
+        
         return (
           <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 1 }}>
             <FormControl size="small" fullWidth>
@@ -231,14 +300,24 @@ export default function ControlsDashboard() {
             </FormControl>
             <Box sx={{ px: 2 }}>
               <Typography variant="caption" color="text.secondary">
-                Volume: {audioValue.volume}
+                Volume: {currentVolume}
               </Typography>
               <Slider
-                value={audioValue.volume}
-                onChange={(_, value) => handleControlUpdate(control, {
-                  ...audioValue,
-                  volume: value as number
-                })}
+                value={currentVolume}
+                onChange={(_, value) => {
+                  setLocalSliderValues(prev => new Map(prev).set(sliderId, value as number));
+                }}
+                onChangeCommitted={(_, value) => {
+                  handleControlUpdate(control, {
+                    ...audioValue,
+                    volume: value as number
+                  });
+                  setLocalSliderValues(prev => {
+                    const newMap = new Map(prev);
+                    newMap.delete(sliderId);
+                    return newMap;
+                  });
+                }}
                 min={0}
                 max={20}
                 valueLabelDisplay="auto"
@@ -376,11 +455,11 @@ export default function ControlsDashboard() {
                     width: 40,
                     height: 40,
                     borderRadius: '50%',
-                    bgcolor: 'primary.light',
-                    color: 'primary.contrastText',
+                    bgcolor: getControlColor(control),
+                    color: 'white',
                     flexShrink: 0
                   }}>
-                    {getControlIcon(control.type)}
+                    {getControlIcon(control)}
                   </Box>
 
                   {/* Info */}

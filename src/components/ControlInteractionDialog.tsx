@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Box,
   Button,
@@ -36,12 +36,13 @@ export function ControlInteractionDialog({
   const { updateControl } = useUpdateControl();
   const [localValue, setLocalValue] = useState(control?.waarde);
 
-  if (!control) return null;
+  useEffect(() => {
+    if (control && open) {
+      setLocalValue(control.waarde);
+    }
+  }, [control, open]);
 
-  // Update local value when control changes
-  if (localValue !== control.waarde && open) {
-    setLocalValue(control.waarde);
-  }
+  if (!control) return null;
 
   const handleSave = () => {
     if (localValue) {

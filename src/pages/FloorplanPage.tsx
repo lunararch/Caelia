@@ -20,31 +20,67 @@ import {
     Chip
 } from '@mui/material'
 import LightbulbIcon from '@mui/icons-material/Lightbulb'
+import LightbulbOutlinedIcon from '@mui/icons-material/LightbulbOutlined'
 import ThermostatIcon from '@mui/icons-material/Thermostat'
 import LockIcon from '@mui/icons-material/Lock'
+import LockOpenIcon from '@mui/icons-material/LockOpen'
 import VolumeUpIcon from '@mui/icons-material/VolumeUp'
-import type { ControlType, Control } from '../model/control.ts'
+import VolumeOffIcon from '@mui/icons-material/VolumeOff'
+import VolumeMuteIcon from '@mui/icons-material/VolumeMute'
+import type { Control } from '../model/control.ts'
 import { ControlInteractionDialog } from '../components/ControlInteractionDialog.tsx'
 import { useUser } from '../context/UserContext.ts'
 
-const getControlIcon = (type: ControlType) => {
-    switch(type) {
-        case 'licht': return <LightbulbIcon />
-        case 'verwarming': return <ThermostatIcon />
-        case 'deurslot': return <LockIcon />
-        case 'audio': return <VolumeUpIcon />
-        default: return <LightbulbIcon />
+const getControlIcon = (control: Control) => {
+    switch(control.type) {
+        case 'licht': {
+            const value = control.waarde as { on_off: string; brightness: number }
+            return value.on_off === 'on' ? <LightbulbIcon /> : <LightbulbOutlinedIcon />
+        }
+        case 'verwarming': 
+            return <ThermostatIcon />
+        case 'deurslot': {
+            const value = control.waarde as { locked: boolean }
+            return value.locked ? <LockIcon /> : <LockOpenIcon />
+        }
+        case 'audio': {
+            const value = control.waarde as { volume: number; playlist: string }
+            if (value.volume === 0) return <VolumeOffIcon />
+            if (value.volume < 5) return <VolumeMuteIcon />
+            return <VolumeUpIcon />
+        }
+        default: 
+            return <LightbulbIcon />
     }
 }
 
-const getControlColor = (type: ControlType) => {
-    const colors: Record<ControlType, string> = {
-        licht: '#FFC107',
-        verwarming: '#FF5722',
-        deurslot: '#607D8B',
-        audio: '#9C27B0'
+const getControlColor = (control: Control) => {
+    switch(control.type) {
+        case 'licht': {
+            const value = control.waarde as { on_off: string; brightness: number }
+            if (value.on_off === 'off') return '#9E9E9E'
+            const brightness = value.brightness / 100
+            return `rgba(255, 193, 7, ${0.3 + brightness * 0.7})`
+        }
+        case 'verwarming': {
+            const value = control.waarde as { temperature: number }
+            if (value.temperature <= 15) return '#2196F3'
+            if (value.temperature <= 18) return '#00BCD4'
+            if (value.temperature <= 21) return '#4CAF50'
+            if (value.temperature <= 24) return '#FF9800'
+            return '#F44336'
+        }
+        case 'deurslot': {
+            const value = control.waarde as { locked: boolean }
+            return value.locked ? '#607D8B' : '#8BC34A'
+        }
+        case 'audio': {
+            const value = control.waarde as { volume: number; playlist: string }
+            if (value.volume === 0) return '#9E9E9E'
+            if (value.volume < 10) return '#9C27B0'
+            return '#7B1FA2'
+        }
     }
-    return colors[type]
 }
 
 function KamerFloorplanView({ kamerId, kamer, onControlClick }: { kamerId: string, kamer: any, onControlClick: (control: Control) => void }) {
@@ -103,19 +139,19 @@ function KamerFloorplanView({ kamerId, kamer, onControlClick }: { kamerId: strin
                             top: c.y,
                             transform: 'translate(-50%, -50%)',
                             backgroundColor: 'white',
-                            color: getControlColor(c.type),
+                            color: getControlColor(c),
                             border: '2px solid',
-                            borderColor: getControlColor(c.type),
+                            borderColor: getControlColor(c),
                             width: 32,
                             height: 32,
                             '&:hover': {
-                                backgroundColor: getControlColor(c.type),
+                                backgroundColor: getControlColor(c),
                                 color: 'white',
                                 transform: 'translate(-50%, -50%) scale(1.3)',
                             }
                         }}
                     >
-                        {getControlIcon(c.type)}
+                        {getControlIcon(c)}
                     </IconButton>
                 </Tooltip>
             ))}
@@ -135,13 +171,11 @@ export function FloorplanPage() {
     if (isLoading) return <CircularProgress />
     if (isError || !verdiepingen) return <Alert severity="error">Fout bij het laden van verdiepingen</Alert>
 
-    // Set default selection to first floor if not set
     if (verdiepingen.length > 0 && !selectedVerdiepingId) {
         setSelectedVerdiepingId(verdiepingen[0].id)
     }
     
     const handleControlClick = (control: Control) => {
-        // Only allow interaction for regular users
         if (user?.role === 'gebruiker') {
             setSelectedControl(control)
         }
@@ -238,31 +272,87 @@ export function FloorplanPage() {
                             )}
                         </Box>
 
-                        <Box sx={{ mt: 2, display: 'flex', gap: 2, flexWrap: 'wrap', justifyContent: 'center' }}>
-                            <Stack direction="row" spacing={1} alignItems="center">
-                                <Box sx={{ color: '#FFC107', display: 'flex' }}>
-                                    <LightbulbIcon />
+                        <Box sx={{ mt: 3, p: 2, bgcolor: 'background.paper', borderRadius: 1 }}>
+                            <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 'bold', mb: 2 }}>
+                                Legenda - Visuele Staten
+                            </Typography>
+                            <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
+                                <Box>
+                                    <Typography variant="caption" sx={{ fontWeight: 'bold', display: 'block', mb: 1 }}>
+                                        💡 Licht
+                                    </Typography>
+                                    <Stack spacing={0.5}>
+                                        <Stack direction="row" spacing={1} alignItems="center">
+                                            <LightbulbIcon sx={{ color: '#9E9E9E', fontSize: '1rem' }} />
+                                            <Typography variant="caption">Uit (grijs)</Typography>
+                                        </Stack>
+                                        <Stack direction="row" spacing={1} alignItems="center">
+                                            <LightbulbIcon sx={{ color: 'rgba(255, 193, 7, 0.5)', fontSize: '1rem' }} />
+                                            <Typography variant="caption">Aan - laag</Typography>
+                                        </Stack>
+                                        <Stack direction="row" spacing={1} alignItems="center">
+                                            <LightbulbIcon sx={{ color: 'rgba(255, 193, 7, 1)', fontSize: '1rem' }} />
+                                            <Typography variant="caption">Aan - helder</Typography>
+                                        </Stack>
+                                    </Stack>
                                 </Box>
-                                <Typography variant="caption">Licht</Typography>
-                            </Stack>
-                            <Stack direction="row" spacing={1} alignItems="center">
-                                <Box sx={{ color: '#FF5722', display: 'flex' }}>
-                                    <ThermostatIcon />
+                                
+                                <Box>
+                                    <Typography variant="caption" sx={{ fontWeight: 'bold', display: 'block', mb: 1 }}>
+                                        🌡️ Verwarming
+                                    </Typography>
+                                    <Stack spacing={0.5}>
+                                        <Stack direction="row" spacing={1} alignItems="center">
+                                            <ThermostatIcon sx={{ color: '#2196F3', fontSize: '1rem' }} />
+                                            <Typography variant="caption">Koud (10-15°C)</Typography>
+                                        </Stack>
+                                        <Stack direction="row" spacing={1} alignItems="center">
+                                            <ThermostatIcon sx={{ color: '#4CAF50', fontSize: '1rem' }} />
+                                            <Typography variant="caption">Comfortabel (18-21°C)</Typography>
+                                        </Stack>
+                                        <Stack direction="row" spacing={1} alignItems="center">
+                                            <ThermostatIcon sx={{ color: '#F44336', fontSize: '1rem' }} />
+                                            <Typography variant="caption">Warm (24-30°C)</Typography>
+                                        </Stack>
+                                    </Stack>
                                 </Box>
-                                <Typography variant="caption">Verwarming</Typography>
-                            </Stack>
-                            <Stack direction="row" spacing={1} alignItems="center">
-                                <Box sx={{ color: '#607D8B', display: 'flex' }}>
-                                    <LockIcon />
+                                
+                                <Box>
+                                    <Typography variant="caption" sx={{ fontWeight: 'bold', display: 'block', mb: 1 }}>
+                                        🚪 Deurslot
+                                    </Typography>
+                                    <Stack spacing={0.5}>
+                                        <Stack direction="row" spacing={1} alignItems="center">
+                                            <LockOpenIcon sx={{ color: '#8BC34A', fontSize: '1rem' }} />
+                                            <Typography variant="caption">Open (groen)</Typography>
+                                        </Stack>
+                                        <Stack direction="row" spacing={1} alignItems="center">
+                                            <LockIcon sx={{ color: '#607D8B', fontSize: '1rem' }} />
+                                            <Typography variant="caption">Op slot (grijs)</Typography>
+                                        </Stack>
+                                    </Stack>
                                 </Box>
-                                <Typography variant="caption">Deurslot</Typography>
-                            </Stack>
-                            <Stack direction="row" spacing={1} alignItems="center">
-                                <Box sx={{ color: '#9C27B0', display: 'flex' }}>
-                                    <VolumeUpIcon />
+                                
+                                <Box>
+                                    <Typography variant="caption" sx={{ fontWeight: 'bold', display: 'block', mb: 1 }}>
+                                        🔊 Audio
+                                    </Typography>
+                                    <Stack spacing={0.5}>
+                                        <Stack direction="row" spacing={1} alignItems="center">
+                                            <VolumeOffIcon sx={{ color: '#9E9E9E', fontSize: '1rem' }} />
+                                            <Typography variant="caption">Uit (grijs)</Typography>
+                                        </Stack>
+                                        <Stack direction="row" spacing={1} alignItems="center">
+                                            <VolumeMuteIcon sx={{ color: '#9C27B0', fontSize: '1rem' }} />
+                                            <Typography variant="caption">Zacht (1-4)</Typography>
+                                        </Stack>
+                                        <Stack direction="row" spacing={1} alignItems="center">
+                                            <VolumeUpIcon sx={{ color: '#7B1FA2', fontSize: '1rem' }} />
+                                            <Typography variant="caption">Luid (10+)</Typography>
+                                        </Stack>
+                                    </Stack>
                                 </Box>
-                                <Typography variant="caption">Audio</Typography>
-                            </Stack>
+                            </Box>
                         </Box>
                     </Paper>
                 )}

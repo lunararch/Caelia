@@ -33,95 +33,274 @@
       "id": "1",
       "naam": "Keuken",
       "verdiepingId": "2",
-      "x": 100,
-      "y": 100,
+      "x": 0,
+      "y": 0,
       "width": 300,
       "height": 200,
       "omschrijving": "Dit is de keuken"
     },
     {
-      "id": "2",
-      "naam": "Living",
+      "id": "dbeb",
+      "naam": "living",
       "verdiepingId": "2",
-      "x": 400,
-      "y": 100,
-      "width": 200,
-      "height": 200,
-      "omschrijving": "Dit is de living"
-    },
-    {
-      "id": "3559",
-      "naam": "badkamer",
-      "verdiepingId": "2",
-      "x": 100,
-      "y": 300,
+      "x": 500,
+      "y": 0,
       "width": 300,
-      "height": 150,
+      "height": 300,
       "omschrijving": ""
     },
     {
-      "id": "7cab",
-      "naam": "slaapkamer",
+      "id": "f1da",
+      "naam": "zithoek",
       "verdiepingId": "2",
-      "x": 400,
-      "y": 250,
-      "width": 250,
-      "height": 250,
-      "omschrijving": "Kinderkamer 1"
+      "x": 0,
+      "y": 200,
+      "width": 300,
+      "height": 300,
+      "omschrijving": ""
     }
   ],
   "controls": [
     {
-      "id": "c1",
-      "naam": "Licht zithoek",
-      "type": "licht",
-      "upc": "1234567890123",
-      "kamerId": "2",
-      "x": 120,
-      "y": 80,
-      "omschrijving": "LED spot",
-      "defaultWaarde": {
-        "on_off": "off",
-        "brightness": 100
-      },
-      "waarde": {
-        "on_off": "off",
-        "brightness": 100
-      }
-    },
-    {
-      "id": "c3",
-      "naam": "Thermostaat",
-      "type": "thermostaat",
-      "upc": "1234567890125",
+      "id": "9ab7",
+      "naam": "thermostaat keuken",
+      "type": "verwarming",
+      "upc": "9857319859183",
       "kamerId": "1",
-      "x": 200,
-      "y": 50,
+      "x": 142,
+      "y": 124,
       "omschrijving": "",
       "defaultWaarde": {
-        "temperature_setpoint_cool": 22,
-        "system_mode": "off"
+        "temperature": 18
       },
       "waarde": {
-        "temperature_setpoint_cool": 22,
-        "system_mode": "off"
+        "temperature": 18
       }
     },
     {
-      "id": "faa6",
-      "naam": "test",
+      "id": "791e",
+      "naam": "google home keuken",
       "type": "audio",
-      "upc": "4567832587638",
-      "kamerId": "3559",
-      "x": 0,
-      "y": 0,
+      "upc": "5237918764538",
+      "kamerId": "1",
+      "x": 137,
+      "y": 58,
+      "omschrijving": "",
       "defaultWaarde": {
-        "volume": 21,
-        "playlist": "rock"
+        "volume": 7,
+        "playlist": "pop"
       },
       "waarde": {
-        "volume": 21,
-        "playlist": "rock"
+        "volume": 7,
+        "playlist": "pop"
+      }
+    },
+    {
+      "id": "9689",
+      "naam": "lamp",
+      "type": "licht",
+      "upc": "9578197237573",
+      "kamerId": "1",
+      "x": 271,
+      "y": 95,
+      "omschrijving": "",
+      "defaultWaarde": {
+        "on_off": "on",
+        "brightness": 100
+      },
+      "waarde": {
+        "on_off": "on",
+        "brightness": 100
+      }
+    },
+    {
+      "id": "f26d",
+      "naam": "lamp 2",
+      "type": "licht",
+      "upc": "7591857731835",
+      "kamerId": "1",
+      "x": 139,
+      "y": 9,
+      "omschrijving": "",
+      "defaultWaarde": {
+        "on_off": "on",
+        "brightness": 100
+      },
+      "waarde": {
+        "on_off": "on",
+        "brightness": 100
+      }
+    },
+    {
+      "id": "8c00",
+      "naam": "lamp 3",
+      "type": "licht",
+      "upc": "5271957365718",
+      "kamerId": "1",
+      "x": 6,
+      "y": 96,
+      "omschrijving": "",
+      "defaultWaarde": {
+        "on_off": "on",
+        "brightness": 100
+      },
+      "waarde": {
+        "on_off": "on",
+        "brightness": 100
+      }
+    },
+    {
+      "id": "550c",
+      "naam": "lamp 4",
+      "type": "licht",
+      "upc": "5375658217889",
+      "kamerId": "1",
+      "x": 142,
+      "y": 185,
+      "omschrijving": "",
+      "defaultWaarde": {
+        "on_off": "on",
+        "brightness": 100
+      },
+      "waarde": {
+        "on_off": "on",
+        "brightness": 100
+      }
+    },
+    {
+      "id": "1f3b",
+      "naam": "deur 1",
+      "type": "deurslot",
+      "upc": "5713928571357",
+      "kamerId": "1",
+      "x": 1,
+      "y": 48,
+      "omschrijving": "",
+      "defaultWaarde": {
+        "locked": false
+      },
+      "waarde": {
+        "locked": false
+      }
+    },
+    {
+      "id": "68a0",
+      "naam": "deur 2",
+      "type": "deurslot",
+      "upc": "5328778158658",
+      "kamerId": "1",
+      "x": 240,
+      "y": 200,
+      "omschrijving": "",
+      "defaultWaarde": {
+        "locked": false
+      },
+      "waarde": {
+        "locked": false
+      }
+    },
+    {
+      "id": "29f3",
+      "naam": "lamp",
+      "type": "licht",
+      "upc": "5831275817582",
+      "kamerId": "dbeb",
+      "x": 90,
+      "y": 97,
+      "omschrijving": "",
+      "defaultWaarde": {
+        "on_off": "on",
+        "brightness": 40
+      },
+      "waarde": {
+        "on_off": "off",
+        "brightness": 40
+      }
+    },
+    {
+      "id": "26ed",
+      "naam": "thermostaat",
+      "type": "verwarming",
+      "upc": "5871823759025",
+      "kamerId": "dbeb",
+      "x": 148,
+      "y": 78,
+      "omschrijving": "",
+      "defaultWaarde": {
+        "temperature": 17
+      },
+      "waarde": {
+        "temperature": 22
+      }
+    },
+    {
+      "id": "0856",
+      "naam": "audio living",
+      "type": "audio",
+      "upc": "5831758975187",
+      "kamerId": "dbeb",
+      "x": 148,
+      "y": 240,
+      "omschrijving": "",
+      "defaultWaarde": {
+        "volume": 5,
+        "playlist": "pop"
+      },
+      "waarde": {
+        "volume": 11,
+        "playlist": "jazz"
+      }
+    },
+    {
+      "id": "c877",
+      "naam": "verwarming zithoek",
+      "type": "verwarming",
+      "upc": "5219857132895",
+      "kamerId": "f1da",
+      "x": 145,
+      "y": 161,
+      "omschrijving": "",
+      "defaultWaarde": {
+        "temperature": 16
+      },
+      "waarde": {
+        "temperature": 16
+      }
+    },
+    {
+      "id": "1edf",
+      "naam": "lamp 1",
+      "type": "licht",
+      "upc": "5728757367519",
+      "kamerId": "f1da",
+      "x": 50,
+      "y": 50,
+      "omschrijving": "dit hoort in de zithoek",
+      "defaultWaarde": {
+        "on_off": "on",
+        "brightness": 44
+      },
+      "waarde": {
+        "on_off": "on",
+        "brightness": 44
+      }
+    },
+    {
+      "id": "e886",
+      "naam": "lamp 2",
+      "type": "licht",
+      "upc": "5817571932571",
+      "kamerId": "f1da",
+      "x": 167,
+      "y": 152,
+      "omschrijving": "Dit hoort in de zithoek",
+      "defaultWaarde": {
+        "on_off": "off",
+        "brightness": 100
+      },
+      "waarde": {
+        "on_off": "off",
+        "brightness": 100
       }
     }
   ],
@@ -173,6 +352,37 @@
           "waarde": {
             "volume": 20,
             "playlist": "rock"
+          }
+        }
+      ],
+      "image": "",
+      "omschrijving": ""
+    },
+    {
+      "id": "d4d1",
+      "naam": "comfy movie scene",
+      "kamerIds": [
+        "dbeb"
+      ],
+      "controls": [
+        {
+          "controlId": "29f3",
+          "waarde": {
+            "on_off": "off",
+            "brightness": 40
+          }
+        },
+        {
+          "controlId": "26ed",
+          "waarde": {
+            "temperature": 22
+          }
+        },
+        {
+          "controlId": "0856",
+          "waarde": {
+            "volume": 11,
+            "playlist": "jazz"
           }
         }
       ],
