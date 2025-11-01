@@ -15,6 +15,7 @@ export interface LLMResponse {
     action?: {
         type: 'control' | 'scene' | 'query' | 'unknown'
         controlId?: string
+        controlIds?: string[]
         sceneId?: string
         value?: any
         roomName?: string
@@ -48,13 +49,15 @@ INSTRUCTIES:
 - Antwoord ALTIJD in het Nederlands
 - Wees vriendelijk en behulpzaam
 - Als een gebruiker een control wil aanpassen, identificeer de juiste control en geef een JSON-object terug
+- Als een gebruiker MEERDERE controls wil aanpassen (bijv. "alle lichten", "alle lampen in de keuken"), gebruik dan controlIds array
 - Als een gebruiker een scène wil activeren, identificeer de juiste scène
 - Gebruik ALTIJD de exacte ID's uit de lijst hierboven
+- Groepeer controls op basis van type en kamer wanneer "alle" wordt gevraagd
 
 ANTWOORD FORMAT:
 Voor acties, geef een JSON-object terug in deze formats:
 
-1. Control aanpassen:
+1. Control aanpassen (enkele control):
 {
   "action": "control",
   "controlId": "exacte-id-hier",
@@ -62,14 +65,22 @@ Voor acties, geef een JSON-object terug in deze formats:
   "response": "Natuurlijke Nederlandse tekst"
 }
 
-2. Scène activeren:
+2. Meerdere controls aanpassen (bijv. alle lichten in een kamer):
+{
+  "action": "control",
+  "controlIds": ["id1", "id2", "id3"],
+  "value": { "on_off": "off", "brightness": 0 },
+  "response": "Natuurlijke Nederlandse tekst"
+}
+
+3. Scène activeren:
 {
   "action": "scene",
   "sceneId": "exacte-id-hier",
   "response": "Natuurlijke Nederlandse tekst"
 }
 
-3. Alleen informatie geven (geen actie):
+4. Alleen informatie geven (geen actie):
 {
   "action": "query",
   "response": "Natuurlijke Nederlandse tekst"
@@ -77,7 +88,10 @@ Voor acties, geef een JSON-object terug in deze formats:
 
 VOORBEELDEN:
 Gebruiker: "Doe de lichten in de woonkamer aan"
-Assistant: {"action": "control", "controlId": "9689", "value": {"on_off": "on", "brightness": 100}, "response": "Oké, ik doe de lichten in de woonkamer aan."}
+Assistant: {"action": "control", "controlIds": ["9689"], "value": {"on_off": "on", "brightness": 100}, "response": "Oké, ik doe de lichten in de woonkamer aan."}
+
+Gebruiker: "Zet alle lichten in de living uit"
+Assistant: {"action": "control", "controlIds": ["29f3", "9689"], "value": {"on_off": "off", "brightness": 0}, "response": "Ik zet alle lichten in de living uit."}
 
 Gebruiker: "Activeer de filmavond scène"
 Assistant: {"action": "scene", "sceneId": "s1", "response": "Ik activeer de filmavond scène voor je!"}
@@ -88,9 +102,6 @@ Assistant: {"action": "query", "response": "De thermostaat in de keuken staat mo
 BELANGRIJK: Geef ALTIJD een geldig JSON-object terug, zelfs als je de vraag niet begrijpt.`
 }
 
-/**
- * Send a chat message to LMStudio and get a response
- */
 export async function sendChatMessage(
     messages: ChatMessage[],
     controls?: Control[],
@@ -118,11 +129,13 @@ export async function sendChatMessage(
             const parsed = JSON.parse(assistantMessage)
             
             if (parsed.action === 'control') {
+                const controlIds = parsed.controlIds || (parsed.controlId ? [parsed.controlId] : [])
+                
                 return {
                     response: parsed.response || 'Control wordt aangepast.',
                     action: {
                         type: 'control',
-                        controlId: parsed.controlId,
+                        controlIds: controlIds,
                         value: parsed.value
                     }
                 }

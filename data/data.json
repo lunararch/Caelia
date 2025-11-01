@@ -109,7 +109,8 @@
         "brightness": 100
       },
       "waarde": {
-        "on_off": "off"
+        "on_off": "on",
+        "brightness": 100
       }
     },
     {
@@ -179,7 +180,7 @@
         "locked": false
       },
       "waarde": {
-        "locked": true
+        "locked": false
       }
     },
     {
@@ -229,7 +230,7 @@
         "temperature": 17
       },
       "waarde": {
-        "temperature": 22
+        "temperature": 17
       }
     },
     {
@@ -246,8 +247,8 @@
         "playlist": "pop"
       },
       "waarde": {
-        "volume": 20,
-        "playlist": "classic"
+        "volume": 5,
+        "playlist": "pop"
       }
     },
     {
@@ -404,7 +405,28 @@
           "controlId": "8c00",
           "waarde": {
             "on_off": "on",
-            "brightness": 40
+            "brightness": 28
+          }
+        },
+        {
+          "controlId": "f26d",
+          "waarde": {
+            "on_off": "on",
+            "brightness": 27
+          }
+        },
+        {
+          "controlId": "9689",
+          "waarde": {
+            "on_off": "on",
+            "brightness": 26
+          }
+        },
+        {
+          "controlId": "550c",
+          "waarde": {
+            "on_off": "on",
+            "brightness": 29
           }
         }
       ],
@@ -426,6 +448,12 @@
       "sceneId": "s1",
       "startTime": "19:00",
       "endTime": "23:00"
+    },
+    {
+      "id": "de3c",
+      "sceneId": "e44d",
+      "startTime": "11:55",
+      "endTime": "12:00"
     }
   ]
 }

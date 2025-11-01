@@ -118,21 +118,31 @@ export function AIAssistantPage() {
         if (!action) return
 
         try {
-            if (action.type === 'control' && action.controlId && action.value) {
-                const control = controls?.find(c => c.id === action.controlId)
-                if (control) {
-                    await updateControl({
-                        ...control,
-                        waarde: action.value
-                    })
-                    setSnackbar({
-                        open: true,
-                        message: `${control.naam} succesvol aangepast!`,
-                        severity: 'success'
-                    })
-                } else {
-                    throw new Error('Control niet gevonden')
+            if (action.type === 'control' && action.controlIds && action.value) {
+                const controlsToUpdate = controls?.filter(c => action.controlIds?.includes(c.id)) || []
+                
+                if (controlsToUpdate.length === 0) {
+                    throw new Error('Geen controls gevonden')
                 }
+
+                await Promise.all(
+                    controlsToUpdate.map(control => 
+                        updateControl({
+                            ...control,
+                            waarde: action.value
+                        })
+                    )
+                )
+
+                const message = controlsToUpdate.length === 1
+                    ? `${controlsToUpdate[0].naam} succesvol aangepast!`
+                    : `${controlsToUpdate.length} controls succesvol aangepast!`
+
+                setSnackbar({
+                    open: true,
+                    message,
+                    severity: 'success'
+                })
             } else if (action.type === 'scene' && action.sceneId) {
                 const scene = scenes?.find(s => s.id === action.sceneId)
                 if (scene) {
@@ -301,6 +311,11 @@ export function AIAssistantPage() {
                                     <Typography variant="caption" color="text.secondary">
                                         Voorbeelden:
                                     </Typography>
+                                    <Chip
+                                        label="Zet alle lichten in de living uit"
+                                        size="small"
+                                        onClick={() => setInput('Zet alle lichten in de living uit')}
+                                    />
                                     <Chip
                                         label="Doe de lichten in de woonkamer aan"
                                         size="small"
