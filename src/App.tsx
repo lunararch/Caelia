@@ -20,6 +20,7 @@ import TimeslotsAdmin from "./components/TimeslotsAdmin.tsx"
 import ControlsDashboard from "./components/ControlsDashboard.tsx"
 import { useTimeslotPolling } from "./hooks/useTimeslotPolling.ts"
 import { ScenesPage } from "./pages/ScenesPage.tsx"
+import { AIAssistantPage } from "./pages/AIAssistantPage.tsx"
 
 axios.defaults.baseURL = 'http://localhost:3001'
 const queryClient = new QueryClient()
@@ -48,6 +49,7 @@ function MainApp() {
                     <Route path="/scenes/user" element={<ScenesPage />} />
                     <Route path="/scenes" element={user.role === 'admin' ? <Navigate to="/scenes/admin" /> : <Navigate to="/scenes/user" />} />
                     <Route path="/tijdsloten" element={<TimeslotsAdmin />} />
+                    <Route path="/ai-assistent" element={<AIAssistantPage />} />
                     <Route path="/home" element={<HomePage />} />
                     <Route path="/" element={<Navigate to="/home" />} />
                 </Routes>

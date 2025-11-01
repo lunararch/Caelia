@@ -109,8 +109,7 @@
         "brightness": 100
       },
       "waarde": {
-        "on_off": "on",
-        "brightness": 100
+        "on_off": "off"
       }
     },
     {
@@ -146,7 +145,7 @@
       },
       "waarde": {
         "on_off": "on",
-        "brightness": 40
+        "brightness": 100
       }
     },
     {
@@ -180,7 +179,7 @@
         "locked": false
       },
       "waarde": {
-        "locked": false
+        "locked": true
       }
     },
     {
@@ -214,7 +213,7 @@
       },
       "waarde": {
         "on_off": "on",
-        "brightness": 15
+        "brightness": 40
       }
     },
     {

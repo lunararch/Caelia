@@ -5,6 +5,7 @@ import MapIcon from '@mui/icons-material/Map'
 import TheaterComedyIcon from '@mui/icons-material/TheaterComedy'
 import ScheduleIcon from '@mui/icons-material/Schedule'
 import TuneIcon from '@mui/icons-material/Tune'
+import SmartToyIcon from '@mui/icons-material/SmartToy'
 import { Link } from "react-router"
 import { useUser } from '../context/UserContext'
 
@@ -18,6 +19,7 @@ export function Navigation({ isOpen, onClose }: NavigationProps) {
     
     const menuItems = [
         { label: 'Home', link: '/', icon: <HomeIcon />, roles: ['admin', 'gebruiker'] },
+        { label: 'AI Assistent', link: '/ai-assistent', icon: <SmartToyIcon />, roles: ['admin', 'gebruiker'] },
         { label: 'Mijn Controls', link: '/controls', icon: <TuneIcon />, roles: ['gebruiker'] },
         { label: 'Plattegrond Weergave', link: '/plattegrond', icon: <MapIcon />, roles: ['admin', 'gebruiker'] },
         { label: user?.role === 'admin' ? 'Scènes Beheren' : 'Mijn Scènes', link: '/scenes', icon: <TheaterComedyIcon />, roles: ['admin', 'gebruiker'] },
