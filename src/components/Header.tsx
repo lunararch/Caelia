@@ -1,6 +1,12 @@
-import { Box, Divider, IconButton, Stack, Typography, Button } from "@mui/material"
+import { Box, Divider, IconButton, Stack, Typography, Button, Menu, MenuItem, ListItemIcon, ListItemText } from "@mui/material"
 import MenuIcon from "@mui/icons-material/Menu"
+import Brightness4Icon from "@mui/icons-material/Brightness4"
+import Brightness7Icon from "@mui/icons-material/Brightness7"
+import SettingsBrightnessIcon from "@mui/icons-material/SettingsBrightness"
+import CheckIcon from "@mui/icons-material/Check"
 import { useUser } from "../context/UserContext.ts"
+import { useThemeMode } from "../context/ThemeModeContext.ts"
+import { useState } from "react"
 
 interface HeaderProps {
     onMenuClick: () => void
@@ -8,6 +14,32 @@ interface HeaderProps {
 
 export function Header({ onMenuClick }: HeaderProps) {
     const { user, logout } = useUser()
+    const { mode, setMode } = useThemeMode()
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
+
+    const handleThemeMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
+        setAnchorEl(event.currentTarget)
+    }
+
+    const handleThemeMenuClose = () => {
+        setAnchorEl(null)
+    }
+
+    const handleThemeChange = (newMode: 'light' | 'dark' | 'system') => {
+        setMode(newMode)
+        handleThemeMenuClose()
+    }
+
+    const getThemeIcon = () => {
+        switch (mode) {
+            case 'light':
+                return <Brightness7Icon />
+            case 'dark':
+                return <Brightness4Icon />
+            case 'system':
+                return <SettingsBrightnessIcon />
+        }
+    }
 
     return (
         <Box sx={{
@@ -28,6 +60,36 @@ export function Header({ onMenuClick }: HeaderProps) {
                 </Stack>
                 {user && (
                     <Stack direction="row" spacing={2} alignItems="center">
+                        <IconButton 
+                            onClick={handleThemeMenuOpen}
+                            title="Thema wijzigen"
+                        >
+                            {getThemeIcon()}
+                        </IconButton>
+                        <Menu
+                            anchorEl={anchorEl}
+                            open={Boolean(anchorEl)}
+                            onClose={handleThemeMenuClose}
+                        >
+                            <MenuItem onClick={() => handleThemeChange('light')}>
+                                <ListItemIcon>
+                                    {mode === 'light' && <CheckIcon />}
+                                </ListItemIcon>
+                                <ListItemText>Licht</ListItemText>
+                            </MenuItem>
+                            <MenuItem onClick={() => handleThemeChange('dark')}>
+                                <ListItemIcon>
+                                    {mode === 'dark' && <CheckIcon />}
+                                </ListItemIcon>
+                                <ListItemText>Donker</ListItemText>
+                            </MenuItem>
+                            <MenuItem onClick={() => handleThemeChange('system')}>
+                                <ListItemIcon>
+                                    {mode === 'system' && <CheckIcon />}
+                                </ListItemIcon>
+                                <ListItemText>Systeem</ListItemText>
+                            </MenuItem>
+                        </Menu>
                         <Typography variant="body1">{user.username} ({user.role})</Typography>
                         <Button variant="outlined" onClick={logout}>Logout</Button>
                     </Stack>

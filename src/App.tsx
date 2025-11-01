@@ -3,12 +3,14 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router"
 import { Navigation } from "./components/Navigation.tsx"
 import axios from "axios"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Header } from "./components/Header.tsx"
-import { Box, CssBaseline, ThemeProvider } from "@mui/material"
+import { Box, CssBaseline, Experimental_CssVarsProvider as CssVarsProvider, useColorScheme } from "@mui/material"
 import { theme } from "./theme/theme.ts"
 import UserContextProvider from "./context/UserContextProvider.tsx"
+import ThemeModeProvider from "./context/ThemeModeProvider.tsx"
 import { useUser } from "./context/UserContext.ts"
+import { useThemeMode } from "./context/ThemeModeContext.ts"
 import LoginScreen from "./components/LoginScreen.tsx"
 import { VerdiepingenPage } from "./pages/VerdiepingenPage.tsx"
 import { HomePage } from "./pages/HomePage.tsx"
@@ -58,14 +60,27 @@ function App() {
     return (
         <QueryClientProvider client={queryClient}>
             <BrowserRouter>
-                <ThemeProvider theme={theme}>
-                    <UserContextProvider>
-                        <MainApp />
-                    </UserContextProvider>
-                </ThemeProvider>
+                <ThemeModeProvider>
+                    <CssVarsProvider theme={theme}>
+                        <UserContextProvider>
+                            <ThemedApp />
+                        </UserContextProvider>
+                    </CssVarsProvider>
+                </ThemeModeProvider>
             </BrowserRouter>
         </QueryClientProvider>
     )
+}
+
+function ThemedApp() {
+    const { mode } = useThemeMode()
+    const { setMode: setColorScheme } = useColorScheme()
+    
+    useEffect(() => {
+        setColorScheme(mode)
+    }, [mode, setColorScheme])
+    
+    return <MainApp />
 }
 
 export default App
