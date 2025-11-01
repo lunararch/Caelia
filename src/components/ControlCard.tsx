@@ -50,13 +50,14 @@ export function ControlCard({ control, onEdit }: ControlCardProps) {
                         sx={{ 
                             color: getControlColor(control.type),
                             display: 'flex',
-                            alignItems: 'center'
+                            alignItems: 'center',
+                            fontSize: { xs: '1.25rem', sm: '1.5rem' }
                         }}
                     >
                         {getControlIcon(control.type)}
                     </Box>
                 }
-                title={<Typography variant="h6">{control.naam}</Typography>}
+                title={<Typography variant="h6" sx={{ fontSize: { xs: '1rem', sm: '1.25rem' } }}>{control.naam}</Typography>}
                 subheader={
                     <Chip 
                         label={control.type} 
@@ -64,19 +65,23 @@ export function ControlCard({ control, onEdit }: ControlCardProps) {
                         sx={{ 
                             mt: 0.5,
                             backgroundColor: getControlColor(control.type),
-                            color: 'white'
+                            color: 'white',
+                            fontSize: { xs: '0.7rem', sm: '0.8125rem' }
                         }} 
                     />
                 }
                 action={
-                    <IconButton onClick={() => onEdit(control)}>
-                        <EditIcon />
+                    <IconButton onClick={() => onEdit(control)} size="small">
+                        <EditIcon sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }} />
                     </IconButton>
                 }
+                sx={{
+                    pb: { xs: 1, sm: 2 }
+                }}
             />
-            <CardContent>
-                <Stack spacing={1}>
-                    <Typography variant="body2" color="text.secondary">
+            <CardContent sx={{ pt: 0, px: { xs: 2, sm: 2 } }}>
+                <Stack spacing={{ xs: 0.5, sm: 1 }}>
+                    <Typography variant="body2" color="text.secondary" sx={{ fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>
                         <strong>UPC:</strong> {control.upc}
                     </Typography>
                     <Typography variant="body2" color="text.secondary">

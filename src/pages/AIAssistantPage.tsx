@@ -373,25 +373,24 @@ export function AIAssistantPage() {
             )}
 
             <Card sx={{ maxWidth: 900, mx: 'auto' }}>
-                <CardContent>
-                    {/* Chat Messages */}
+                <CardContent sx={{ p: { xs: 1.5, sm: 2, md: 3 } }}>
                     <Paper
                         variant="outlined"
                         sx={{
-                            height: 500,
+                            height: { xs: 400, sm: 500, md: 500 },
                             overflowY: 'auto',
-                            p: 2,
+                            p: { xs: 1, sm: 2 },
                             mb: 2,
                             bgcolor: 'background.default'
                         }}
                     >
                         {messages.length === 0 ? (
-                            <Box sx={{ textAlign: 'center', mt: 10 }}>
-                                <SmartToyIcon sx={{ fontSize: 60, color: 'text.secondary', mb: 2 }} />
-                                <Typography variant="h6" color="text.secondary">
+                            <Box sx={{ textAlign: 'center', mt: { xs: 5, sm: 10 } }}>
+                                <SmartToyIcon sx={{ fontSize: { xs: 48, sm: 60 }, color: 'text.secondary', mb: 2 }} />
+                                <Typography variant="h6" color="text.secondary" sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}>
                                     Hoe kan ik je helpen?
                                 </Typography>
-                                <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                                <Typography variant="body2" color="text.secondary" sx={{ mt: 1, px: { xs: 2, sm: 0 } }}>
                                     Vraag me om lichten te bedienen, scènes te activeren, of stel vragen over je huis.
                                 </Typography>
                                 <Stack spacing={1} sx={{ mt: 3, maxWidth: 500, mx: 'auto' }}>
@@ -438,15 +437,21 @@ export function AIAssistantPage() {
                                         >
                                             {message.role === 'user' ? <PersonIcon /> : <SmartToyIcon />}
                                         </Avatar>
-                                        <Box sx={{ maxWidth: '70%' }}>
+                                        <Box sx={{ maxWidth: { xs: '85%', sm: '70%' } }}>
                                             <Paper
                                                 sx={{
-                                                    p: 2,
+                                                    p: { xs: 1.5, sm: 2 },
                                                     bgcolor: message.role === 'user' ? 'primary.light' : 'grey.100',
                                                     color: message.role === 'user' ? 'primary.contrastText' : 'text.primary'
                                                 }}
                                             >
-                                                <Typography variant="body1" sx={{ whiteSpace: 'pre-wrap' }}>
+                                                <Typography 
+                                                    variant="body1" 
+                                                    sx={{ 
+                                                        whiteSpace: 'pre-wrap',
+                                                        fontSize: { xs: '0.9rem', sm: '1rem' }
+                                                    }}
+                                                >
                                                     {message.content}
                                                 </Typography>
                                                 {message.role === 'assistant' && getActionChip(message.action)}
@@ -462,7 +467,7 @@ export function AIAssistantPage() {
                                 ))}
                                 {isLoading && (
                                     <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-                                        <Avatar sx={{ bgcolor: 'secondary.main' }}>
+                                        <Avatar sx={{ bgcolor: 'secondary.main', width: { xs: 32, sm: 40 }, height: { xs: 32, sm: 40 } }}>
                                             <SmartToyIcon />
                                         </Avatar>
                                         <Paper sx={{ p: 2 }}>
@@ -475,32 +480,47 @@ export function AIAssistantPage() {
                         )}
                     </Paper>
 
-                    {/* Input Area */}
-                    <Stack direction="row" spacing={1}>
+                    <Stack direction="row" spacing={{ xs: 0.5, sm: 1 }}>
                         <TextField
                             fullWidth
                             multiline
                             maxRows={3}
+                            size="small"
                             placeholder="Typ je vraag of opdracht hier..."
                             value={input}
                             onChange={(e) => setInput(e.target.value)}
                             onKeyPress={handleKeyPress}
                             disabled={isLoading || lmStudioAvailable === false}
+                            sx={{
+                                '& .MuiInputBase-input': {
+                                    fontSize: { xs: '0.9rem', sm: '1rem' }
+                                }
+                            }}
                         />
                         <IconButton
                             color={isListening ? 'error' : 'default'}
                             onClick={toggleListening}
                             disabled={isLoading || lmStudioAvailable === false}
                             title={isListening ? 'Stop opnemen' : 'Spraak invoer'}
+                            size="small"
+                            sx={{
+                                width: { xs: 36, sm: 40 },
+                                height: { xs: 36, sm: 40 }
+                            }}
                         >
-                            {isListening ? <MicOffIcon /> : <MicIcon />}
+                            {isListening ? <MicOffIcon sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }} /> : <MicIcon sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }} />}
                         </IconButton>
                         <IconButton
                             color="primary"
                             onClick={handleSendMessage}
                             disabled={!input.trim() || isLoading || lmStudioAvailable === false}
+                            size="small"
+                            sx={{
+                                width: { xs: 36, sm: 40 },
+                                height: { xs: 36, sm: 40 }
+                            }}
                         >
-                            <SendIcon />
+                            <SendIcon sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }} />
                         </IconButton>
                     </Stack>
 

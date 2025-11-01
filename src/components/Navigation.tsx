@@ -33,12 +33,24 @@ export function Navigation({ isOpen, onClose }: NavigationProps) {
     
     return (
         <Drawer open={isOpen} onClose={onClose}>
-            <List sx={{ width: 250 }}>
+            <List sx={{ width: { xs: 200, sm: 250 } }}>
                 {filteredMenuItems.map((menuItem) => (
                     <ListItem disableGutters key={menuItem.link}>
-                        <ListItemButton component={Link} to={menuItem.link} onClick={onClose}>
-                            <ListItemIcon>{menuItem.icon}</ListItemIcon>
-                            <ListItemText primary={menuItem.label} />
+                        <ListItemButton 
+                            component={Link} 
+                            to={menuItem.link} 
+                            onClick={onClose}
+                            sx={{ px: { xs: 2, sm: 2 }, py: { xs: 1, sm: 1.5 } }}
+                        >
+                            <ListItemIcon sx={{ minWidth: { xs: 40, sm: 56 }, fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
+                                {menuItem.icon}
+                            </ListItemIcon>
+                            <ListItemText 
+                                primary={menuItem.label}
+                                primaryTypographyProps={{
+                                    fontSize: { xs: '0.9rem', sm: '1rem' }
+                                }}
+                            />
                         </ListItemButton>
                     </ListItem>
                 ))}

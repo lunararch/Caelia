@@ -51,15 +51,25 @@ export function Header({ onMenuClick }: HeaderProps) {
             bgcolor: 'background.paper',
             boxShadow: 1
         }}>
-            <Stack direction="row" sx={{ p: 2, justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-                <Stack direction="row" spacing={2} alignItems="center">
+            <Stack 
+                direction="row" 
+                sx={{ 
+                    p: { xs: 1.5, sm: 2 },
+                    justifyContent: 'space-between', 
+                    alignItems: 'center', 
+                    width: '100%' 
+                }}
+            >
+                <Stack direction="row" spacing={{ xs: 1, sm: 2 }} alignItems="center">
                     <IconButton onClick={onMenuClick}>
                         <MenuIcon />
                     </IconButton>
-                    <Typography variant="h5">Domotica App</Typography>
+                    <Typography variant="h5" sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
+                        Caelia
+                    </Typography>
                 </Stack>
                 {user && (
-                    <Stack direction="row" spacing={2} alignItems="center">
+                    <Stack direction="row" spacing={{ xs: 0.5, sm: 2 }} alignItems="center">
                         <IconButton 
                             onClick={handleThemeMenuOpen}
                             title="Thema wijzigen"
@@ -90,8 +100,21 @@ export function Header({ onMenuClick }: HeaderProps) {
                                 <ListItemText>Systeem</ListItemText>
                             </MenuItem>
                         </Menu>
-                        <Typography variant="body1">{user.username} ({user.role})</Typography>
-                        <Button variant="outlined" onClick={logout}>Logout</Button>
+                        <Typography 
+                            variant="body1" 
+                            sx={{ display: { xs: 'none', md: 'block' } }}
+                        >
+                            {user.username} ({user.role})
+                        </Typography>
+                        <Button 
+                            variant="outlined" 
+                            size="small"
+                            onClick={logout}
+                            sx={{ minWidth: { xs: 'auto', sm: '64px' } }}
+                        >
+                            <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>Logout</Box>
+                            <Box component="span" sx={{ display: { xs: 'inline', sm: 'none' } }}>Exit</Box>
+                        </Button>
                     </Stack>
                 )}
             </Stack>

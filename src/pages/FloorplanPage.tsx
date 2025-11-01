@@ -96,7 +96,7 @@ function KamerFloorplanView({ kamerId, kamer, onControlClick }: { kamerId: strin
                 width: kamer.width,
                 height: kamer.height,
                 backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                border: '2px solid',
+                border: { xs: '1px solid', sm: '2px solid' },
                 borderColor: 'primary.main',
                 display: 'flex',
                 alignItems: 'center',
@@ -114,13 +114,13 @@ function KamerFloorplanView({ kamerId, kamer, onControlClick }: { kamerId: strin
                 variant="caption"
                 sx={{
                     position: 'absolute',
-                    top: 4,
-                    left: 4,
+                    top: { xs: 2, sm: 4 },
+                    left: { xs: 2, sm: 4 },
                     fontWeight: 'bold',
-                    fontSize: '0.7rem',
+                    fontSize: { xs: '0.6rem', sm: '0.7rem' },
                     backgroundColor: 'primary.main',
                     color: 'white',
-                    px: 1,
+                    px: { xs: 0.5, sm: 1 },
                     py: 0.5,
                     borderRadius: 1
                 }}
@@ -140,10 +140,13 @@ function KamerFloorplanView({ kamerId, kamer, onControlClick }: { kamerId: strin
                             transform: 'translate(-50%, -50%)',
                             backgroundColor: 'white',
                             color: getControlColor(c),
-                            border: '2px solid',
+                            border: { xs: '1px solid', sm: '2px solid' },
                             borderColor: getControlColor(c),
-                            width: 32,
-                            height: 32,
+                            width: { xs: 24, sm: 28, md: 32 },
+                            height: { xs: 24, sm: 28, md: 32 },
+                            '& svg': {
+                                fontSize: { xs: '0.875rem', sm: '1rem', md: '1.25rem' }
+                            },
                             '&:hover': {
                                 backgroundColor: getControlColor(c),
                                 color: 'white',
@@ -182,30 +185,36 @@ export function FloorplanPage() {
     }
 
     return (
-        <Box sx={{ py: 3 }}>
-            <Stack spacing={3}>
+        <Box sx={{ py: { xs: 2, sm: 3 } }}>
+            <Stack spacing={{ xs: 2, sm: 3 }}>
                 <Card elevation={3}>
-                    <CardContent>
+                    <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
                         <Stack spacing={2}>
-                            <Typography variant="h4" component="h1" gutterBottom>
+                            <Typography variant="h4" component="h1" gutterBottom sx={{ fontSize: { xs: '1.5rem', sm: '2rem', md: '2.125rem' } }}>
                                 Plattegrond Weergave
                             </Typography>
                             
-                            <FormControl fullWidth>
-                                <InputLabel>Selecteer Verdieping</InputLabel>
+                            <FormControl fullWidth size="small">
+                                <InputLabel sx={{ fontSize: { xs: '0.875rem', sm: '1rem' } }}>Selecteer Verdieping</InputLabel>
                                 <Select
                                     value={selectedVerdiepingId}
                                     label="Selecteer Verdieping"
                                     onChange={e => setSelectedVerdiepingId(e.target.value)}
+                                    sx={{
+                                        '& .MuiSelect-select': {
+                                            fontSize: { xs: '0.875rem', sm: '1rem' }
+                                        }
+                                    }}
                                 >
                                     {verdiepingen?.map(v => (
                                         <MenuItem key={v.id} value={v.id}>
                                             <Stack direction="row" spacing={2} alignItems="center">
-                                                <Typography>{v.naam}</Typography>
+                                                <Typography sx={{ fontSize: { xs: '0.875rem', sm: '1rem' } }}>{v.naam}</Typography>
                                                 <Chip 
                                                     label={`${v.width} × ${v.height}`} 
                                                     size="small" 
                                                     variant="outlined"
+                                                    sx={{ fontSize: { xs: '0.7rem', sm: '0.8125rem' } }}
                                                 />
                                             </Stack>
                                         </MenuItem>
@@ -215,7 +224,7 @@ export function FloorplanPage() {
 
                             {selectedVerdieping && (
                                 <Box>
-                                    <Typography variant="body2" color="text.secondary">
+                                    <Typography variant="body2" color="text.secondary" sx={{ fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>
                                         {selectedVerdieping.omschrijving || 'Geen beschrijving beschikbaar'}
                                     </Typography>
                                 </Box>
@@ -228,11 +237,11 @@ export function FloorplanPage() {
                     <Paper 
                         elevation={3}
                         sx={{ 
-                            p: 3,
+                            p: { xs: 2, sm: 3 },
                             backgroundColor: '#fafafa'
                         }}
                     >
-                        <Typography variant="h6" gutterBottom>
+                        <Typography variant="h6" gutterBottom sx={{ fontSize: { xs: '1rem', sm: '1.25rem' } }}>
                             {selectedVerdieping.naam} - Bovenaanzicht
                         </Typography>
                         
@@ -241,13 +250,13 @@ export function FloorplanPage() {
                                 position: 'relative',
                                 width: '100%',
                                 maxWidth: selectedVerdieping.width,
-                                height: Math.min(selectedVerdieping.height, 600),
+                                height: { xs: Math.min(selectedVerdieping.height * 0.6, 400), sm: Math.min(selectedVerdieping.height * 0.8, 500), md: Math.min(selectedVerdieping.height, 600) },
                                 mx: 'auto',
                                 mt: 2,
                                 backgroundColor: '#e0e0e0',
-                                border: '3px solid',
+                                border: { xs: '2px solid', sm: '3px solid' },
                                 borderColor: 'primary.main',
-                                borderRadius: 2,
+                                borderRadius: { xs: 1, sm: 2 },
                                 overflow: 'hidden',
                                 boxShadow: 'inset 0 0 20px rgba(0,0,0,0.1)'
                             }}
@@ -272,83 +281,83 @@ export function FloorplanPage() {
                             )}
                         </Box>
 
-                        <Box sx={{ mt: 3, p: 2, bgcolor: 'background.paper', borderRadius: 1 }}>
-                            <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 'bold', mb: 2 }}>
+                        <Box sx={{ mt: { xs: 2, sm: 3 }, p: { xs: 1.5, sm: 2 }, bgcolor: 'background.paper', borderRadius: 1 }}>
+                            <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 'bold', mb: { xs: 1, sm: 2 }, fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>
                                 Legenda - Visuele Staten
                             </Typography>
-                            <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
+                            <Box sx={{ display: 'flex', gap: { xs: 2, sm: 3 }, flexWrap: 'wrap' }}>
                                 <Box>
-                                    <Typography variant="caption" sx={{ fontWeight: 'bold', display: 'block', mb: 1 }}>
+                                    <Typography variant="caption" sx={{ fontWeight: 'bold', display: 'block', mb: 1, fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>
                                         💡 Licht
                                     </Typography>
                                     <Stack spacing={0.5}>
                                         <Stack direction="row" spacing={1} alignItems="center">
-                                            <LightbulbIcon sx={{ color: '#9E9E9E', fontSize: '1rem' }} />
-                                            <Typography variant="caption">Uit (grijs)</Typography>
+                                            <LightbulbIcon sx={{ color: '#9E9E9E', fontSize: { xs: '0.875rem', sm: '1rem' } }} />
+                                            <Typography variant="caption" sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>Uit (grijs)</Typography>
                                         </Stack>
                                         <Stack direction="row" spacing={1} alignItems="center">
-                                            <LightbulbIcon sx={{ color: 'rgba(255, 193, 7, 0.5)', fontSize: '1rem' }} />
-                                            <Typography variant="caption">Aan - laag</Typography>
+                                            <LightbulbIcon sx={{ color: 'rgba(255, 193, 7, 0.5)', fontSize: { xs: '0.875rem', sm: '1rem' } }} />
+                                            <Typography variant="caption" sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>Aan - laag</Typography>
                                         </Stack>
                                         <Stack direction="row" spacing={1} alignItems="center">
-                                            <LightbulbIcon sx={{ color: 'rgba(255, 193, 7, 1)', fontSize: '1rem' }} />
-                                            <Typography variant="caption">Aan - helder</Typography>
+                                            <LightbulbIcon sx={{ color: 'rgba(255, 193, 7, 1)', fontSize: { xs: '0.875rem', sm: '1rem' } }} />
+                                            <Typography variant="caption" sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>Aan - helder</Typography>
                                         </Stack>
                                     </Stack>
                                 </Box>
                                 
                                 <Box>
-                                    <Typography variant="caption" sx={{ fontWeight: 'bold', display: 'block', mb: 1 }}>
+                                    <Typography variant="caption" sx={{ fontWeight: 'bold', display: 'block', mb: 1, fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>
                                         🌡️ Verwarming
                                     </Typography>
                                     <Stack spacing={0.5}>
                                         <Stack direction="row" spacing={1} alignItems="center">
-                                            <ThermostatIcon sx={{ color: '#2196F3', fontSize: '1rem' }} />
-                                            <Typography variant="caption">Koud (10-15°C)</Typography>
+                                            <ThermostatIcon sx={{ color: '#2196F3', fontSize: { xs: '0.875rem', sm: '1rem' } }} />
+                                            <Typography variant="caption" sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>Koud (10-15°C)</Typography>
                                         </Stack>
                                         <Stack direction="row" spacing={1} alignItems="center">
-                                            <ThermostatIcon sx={{ color: '#4CAF50', fontSize: '1rem' }} />
-                                            <Typography variant="caption">Comfortabel (18-21°C)</Typography>
+                                            <ThermostatIcon sx={{ color: '#4CAF50', fontSize: { xs: '0.875rem', sm: '1rem' } }} />
+                                            <Typography variant="caption" sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>Comfortabel (18-21°C)</Typography>
                                         </Stack>
                                         <Stack direction="row" spacing={1} alignItems="center">
-                                            <ThermostatIcon sx={{ color: '#F44336', fontSize: '1rem' }} />
-                                            <Typography variant="caption">Warm (24-30°C)</Typography>
+                                            <ThermostatIcon sx={{ color: '#F44336', fontSize: { xs: '0.875rem', sm: '1rem' } }} />
+                                            <Typography variant="caption" sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>Warm (24-30°C)</Typography>
                                         </Stack>
                                     </Stack>
                                 </Box>
                                 
                                 <Box>
-                                    <Typography variant="caption" sx={{ fontWeight: 'bold', display: 'block', mb: 1 }}>
+                                    <Typography variant="caption" sx={{ fontWeight: 'bold', display: 'block', mb: 1, fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>
                                         🚪 Deurslot
                                     </Typography>
                                     <Stack spacing={0.5}>
                                         <Stack direction="row" spacing={1} alignItems="center">
-                                            <LockOpenIcon sx={{ color: '#8BC34A', fontSize: '1rem' }} />
-                                            <Typography variant="caption">Open (groen)</Typography>
+                                            <LockOpenIcon sx={{ color: '#8BC34A', fontSize: { xs: '0.875rem', sm: '1rem' } }} />
+                                            <Typography variant="caption" sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>Open (groen)</Typography>
                                         </Stack>
                                         <Stack direction="row" spacing={1} alignItems="center">
-                                            <LockIcon sx={{ color: '#607D8B', fontSize: '1rem' }} />
-                                            <Typography variant="caption">Op slot (grijs)</Typography>
+                                            <LockIcon sx={{ color: '#607D8B', fontSize: { xs: '0.875rem', sm: '1rem' } }} />
+                                            <Typography variant="caption" sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>Op slot (grijs)</Typography>
                                         </Stack>
                                     </Stack>
                                 </Box>
                                 
                                 <Box>
-                                    <Typography variant="caption" sx={{ fontWeight: 'bold', display: 'block', mb: 1 }}>
+                                    <Typography variant="caption" sx={{ fontWeight: 'bold', display: 'block', mb: 1, fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>
                                         🔊 Audio
                                     </Typography>
                                     <Stack spacing={0.5}>
                                         <Stack direction="row" spacing={1} alignItems="center">
-                                            <VolumeOffIcon sx={{ color: '#9E9E9E', fontSize: '1rem' }} />
-                                            <Typography variant="caption">Uit (grijs)</Typography>
+                                            <VolumeOffIcon sx={{ color: '#9E9E9E', fontSize: { xs: '0.875rem', sm: '1rem' } }} />
+                                            <Typography variant="caption" sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>Uit (grijs)</Typography>
                                         </Stack>
                                         <Stack direction="row" spacing={1} alignItems="center">
-                                            <VolumeMuteIcon sx={{ color: '#9C27B0', fontSize: '1rem' }} />
-                                            <Typography variant="caption">Zacht (1-4)</Typography>
+                                            <VolumeMuteIcon sx={{ color: '#9C27B0', fontSize: { xs: '0.875rem', sm: '1rem' } }} />
+                                            <Typography variant="caption" sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>Zacht (1-4)</Typography>
                                         </Stack>
                                         <Stack direction="row" spacing={1} alignItems="center">
-                                            <VolumeUpIcon sx={{ color: '#7B1FA2', fontSize: '1rem' }} />
-                                            <Typography variant="caption">Luid (10+)</Typography>
+                                            <VolumeUpIcon sx={{ color: '#7B1FA2', fontSize: { xs: '0.875rem', sm: '1rem' } }} />
+                                            <Typography variant="caption" sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>Luid (10+)</Typography>
                                         </Stack>
                                     </Stack>
                                 </Box>

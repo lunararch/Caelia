@@ -186,10 +186,15 @@ export default function ControlsDashboard() {
                 />
               }
               label={lightValue.on_off === 'on' ? 'Aan' : 'Uit'}
+              sx={{
+                '& .MuiFormControlLabel-label': {
+                  fontSize: { xs: '0.875rem', sm: '1rem' }
+                }
+              }}
             />
             {lightValue.on_off === 'on' && (
-              <Box sx={{ px: 2 }}>
-                <Typography variant="caption" color="text.secondary">
+              <Box sx={{ px: { xs: 1, sm: 2 } }}>
+                <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.75rem', sm: '0.8125rem' } }}>
                   Helderheid: {currentBrightness}%
                 </Typography>
                 <Slider
@@ -225,8 +230,8 @@ export default function ControlsDashboard() {
         const currentTemp = localSliderValues.get(sliderId) ?? tempValue.temperature;
         
         return (
-          <Box sx={{ flex: 1, px: 2 }}>
-            <Typography variant="body2" sx={{ mb: 1 }}>
+          <Box sx={{ flex: 1, px: { xs: 1, sm: 2 } }}>
+            <Typography variant="body2" sx={{ mb: 1, fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>
               Temperatuur: {currentTemp}°C
             </Typography>
             <Slider
@@ -253,6 +258,11 @@ export default function ControlsDashboard() {
                 { value: 20, label: '20°' },
                 { value: 30, label: '30°' },
               ]}
+              sx={{
+                '& .MuiSlider-markLabel': {
+                  fontSize: { xs: '0.65rem', sm: '0.75rem' }
+                }
+              }}
             />
           </Box>
         );
@@ -271,6 +281,11 @@ export default function ControlsDashboard() {
               />
             }
             label={lockValue.locked ? 'Op slot' : 'Open'}
+            sx={{
+              '& .MuiFormControlLabel-label': {
+                fontSize: { xs: '0.875rem', sm: '1rem' }
+              }
+            }}
           />
         );
       }
@@ -283,7 +298,7 @@ export default function ControlsDashboard() {
         return (
           <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 1 }}>
             <FormControl size="small" fullWidth>
-              <InputLabel>Playlist</InputLabel>
+              <InputLabel sx={{ fontSize: { xs: '0.875rem', sm: '1rem' } }}>Playlist</InputLabel>
               <Select
                 value={audioValue.playlist}
                 label="Playlist"
@@ -291,15 +306,17 @@ export default function ControlsDashboard() {
                   ...audioValue,
                   playlist: e.target.value
                 })}
+                sx={{ fontSize: { xs: '0.875rem', sm: '1rem' } }}
               >
                 <MenuItem value="classic">Classic</MenuItem>
                 <MenuItem value="jazz">Jazz</MenuItem>
                 <MenuItem value="rock">Rock</MenuItem>
                 <MenuItem value="pop">Pop</MenuItem>
+                <MenuItem value="electronic">Electronic</MenuItem>
               </Select>
             </FormControl>
-            <Box sx={{ px: 2 }}>
-              <Typography variant="caption" color="text.secondary">
+            <Box sx={{ px: { xs: 1, sm: 2 } }}>
+              <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.75rem', sm: '0.8125rem' } }}>
                 Volume: {currentVolume}
               </Typography>
               <Slider
@@ -331,38 +348,42 @@ export default function ControlsDashboard() {
   };
 
   return (
-    <Box sx={{ p: 3 }}>
-      <Typography variant="h4" sx={{ mb: 3 }}>
+    <Box sx={{ p: { xs: 2, sm: 3 } }}>
+      <Typography variant="h4" sx={{ mb: { xs: 2, sm: 3 }, fontSize: { xs: '1.5rem', sm: '2rem', md: '2.125rem' } }}>
         Mijn Controls
       </Typography>
 
-      {/* Search and Filters */}
-      <Card sx={{ mb: 3 }}>
-        <CardContent>
+      <Card sx={{ mb: { xs: 2, sm: 3 } }}>
+        <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            {/* Search */}
             <TextField
               fullWidth
+              size="small"
               placeholder="Zoeken op naam, omschrijving of UPC code..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
-                    <SearchIcon />
+                    <SearchIcon sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }} />
                   </InputAdornment>
                 ),
               }}
+              sx={{
+                '& .MuiInputBase-input': {
+                  fontSize: { xs: '0.875rem', sm: '1rem' }
+                }
+              }}
             />
 
-            {/* Filters Row */}
-            <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-              <FormControl size="small" sx={{ minWidth: 150 }}>
-                <InputLabel>Type</InputLabel>
+            <Box sx={{ display: 'flex', gap: { xs: 1, sm: 2 }, flexWrap: 'wrap' }}>
+              <FormControl size="small" sx={{ minWidth: { xs: '100%', sm: 150 }, flex: { xs: '1 1 100%', sm: '0 0 auto' } }}>
+                <InputLabel sx={{ fontSize: { xs: '0.875rem', sm: '1rem' } }}>Type</InputLabel>
                 <Select
                   value={filterType}
                   label="Type"
                   onChange={(e: SelectChangeEvent) => setFilterType(e.target.value as ControlType | 'all')}
+                  sx={{ fontSize: { xs: '0.875rem', sm: '1rem' } }}
                 >
                   <MenuItem value="all">Alle types</MenuItem>
                   <MenuItem value="licht">Licht</MenuItem>
@@ -372,12 +393,13 @@ export default function ControlsDashboard() {
                 </Select>
               </FormControl>
 
-              <FormControl size="small" sx={{ minWidth: 150 }}>
-                <InputLabel>Verdieping</InputLabel>
+              <FormControl size="small" sx={{ minWidth: { xs: '100%', sm: 150 }, flex: { xs: '1 1 100%', sm: '0 0 auto' } }}>
+                <InputLabel sx={{ fontSize: { xs: '0.875rem', sm: '1rem' } }}>Verdieping</InputLabel>
                 <Select
                   value={filterVerdieping}
                   label="Verdieping"
                   onChange={(e: SelectChangeEvent) => setFilterVerdieping(e.target.value)}
+                  sx={{ fontSize: { xs: '0.875rem', sm: '1rem' } }}
                 >
                   <MenuItem value="all">Alle verdiepingen</MenuItem>
                   {verdiepingen.map(v => (
@@ -386,12 +408,13 @@ export default function ControlsDashboard() {
                 </Select>
               </FormControl>
 
-              <FormControl size="small" sx={{ minWidth: 150 }}>
-                <InputLabel>Kamer</InputLabel>
+              <FormControl size="small" sx={{ minWidth: { xs: '100%', sm: 150 }, flex: { xs: '1 1 100%', sm: '0 0 auto' } }}>
+                <InputLabel sx={{ fontSize: { xs: '0.875rem', sm: '1rem' } }}>Kamer</InputLabel>
                 <Select
                   value={filterKamer}
                   label="Kamer"
                   onChange={(e: SelectChangeEvent) => setFilterKamer(e.target.value)}
+                  sx={{ fontSize: { xs: '0.875rem', sm: '1rem' } }}
                 >
                   <MenuItem value="all">Alle kamers</MenuItem>
                   {kamers.map(k => (
@@ -410,99 +433,114 @@ export default function ControlsDashboard() {
                   />
                 }
                 label="Alleen favorieten"
+                sx={{ 
+                  ml: { xs: 0, sm: 'auto' },
+                  width: { xs: '100%', sm: 'auto' },
+                  '& .MuiFormControlLabel-label': {
+                    fontSize: { xs: '0.875rem', sm: '1rem' }
+                  }
+                }}
               />
             </Box>
 
-            {/* Active Filters Summary */}
             {(searchQuery || filterType !== 'all' || filterKamer !== 'all' || filterVerdieping !== 'all' || showFavoritesOnly) && (
               <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
-                <FilterIcon fontSize="small" color="action" />
-                <Typography variant="caption" color="text.secondary">Actieve filters:</Typography>
-                {searchQuery && <Chip label={`Zoeken: "${searchQuery}"`} size="small" onDelete={() => setSearchQuery('')} />}
-                {filterType !== 'all' && <Chip label={`Type: ${filterType}`} size="small" onDelete={() => setFilterType('all')} />}
-                {filterVerdieping !== 'all' && <Chip label={`Verdieping: ${verdiepingen.find(v => v.id === filterVerdieping)?.naam}`} size="small" onDelete={() => setFilterVerdieping('all')} />}
-                {filterKamer !== 'all' && <Chip label={`Kamer: ${kamers.find(k => k.id === filterKamer)?.naam}`} size="small" onDelete={() => setFilterKamer('all')} />}
-                {showFavoritesOnly && <Chip label="Favorieten" size="small" onDelete={() => setShowFavoritesOnly(false)} />}
+                <FilterIcon fontSize="small" color="action" sx={{ fontSize: { xs: '1rem', sm: '1.25rem' } }} />
+                <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>Actieve filters:</Typography>
+                {searchQuery && <Chip label={`Zoeken: "${searchQuery}"`} size="small" onDelete={() => setSearchQuery('')} sx={{ fontSize: { xs: '0.7rem', sm: '0.8125rem' } }} />}
+                {filterType !== 'all' && <Chip label={`Type: ${filterType}`} size="small" onDelete={() => setFilterType('all')} sx={{ fontSize: { xs: '0.7rem', sm: '0.8125rem' } }} />}
+                {filterVerdieping !== 'all' && <Chip label={`Verdieping: ${verdiepingen.find(v => v.id === filterVerdieping)?.naam}`} size="small" onDelete={() => setFilterVerdieping('all')} sx={{ fontSize: { xs: '0.7rem', sm: '0.8125rem' } }} />}
+                {filterKamer !== 'all' && <Chip label={`Kamer: ${kamers.find(k => k.id === filterKamer)?.naam}`} size="small" onDelete={() => setFilterKamer('all')} sx={{ fontSize: { xs: '0.7rem', sm: '0.8125rem' } }} />}
+                {showFavoritesOnly && <Chip label="Favorieten" size="small" onDelete={() => setShowFavoritesOnly(false)} sx={{ fontSize: { xs: '0.7rem', sm: '0.8125rem' } }} />}
               </Box>
             )}
           </Box>
         </CardContent>
       </Card>
 
-      {/* Results Summary */}
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2, fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>
         {filteredControls.length} control{filteredControls.length !== 1 ? 's' : ''} gevonden
       </Typography>
 
-      {/* Controls List */}
       {filteredControls.length === 0 ? (
-        <Alert severity="info">
+        <Alert severity="info" sx={{ fontSize: { xs: '0.875rem', sm: '1rem' } }}>
           Geen controls gevonden. Probeer een andere zoekterm of filter.
         </Alert>
       ) : (
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 1.5, sm: 2 } }}>
           {filteredControls.map(control => (
             <Card key={control.id} sx={{ 
               border: favorites.has(control.id) ? '2px solid gold' : undefined 
             }}>
-              <CardContent>
-                <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}>
-                  {/* Icon */}
+              <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+                <Box sx={{ 
+                  display: 'flex', 
+                  flexDirection: { xs: 'column', sm: 'row' },
+                  gap: { xs: 1.5, sm: 2 }, 
+                  alignItems: { xs: 'stretch', sm: 'flex-start' }
+                }}>
                   <Box sx={{ 
-                    display: 'flex', 
-                    alignItems: 'center', 
-                    justifyContent: 'center',
-                    width: 40,
-                    height: 40,
-                    borderRadius: '50%',
-                    bgcolor: getControlColor(control),
-                    color: 'white',
-                    flexShrink: 0
+                    display: 'flex',
+                    gap: 2,
+                    alignItems: 'center'
                   }}>
-                    {getControlIcon(control)}
-                  </Box>
-
-                  {/* Info */}
-                  <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-                      <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
-                        {control.naam}
-                      </Typography>
-                      <IconButton
-                        size="small"
-                        onClick={() => toggleFavorite(control.id)}
-                        sx={{ color: favorites.has(control.id) ? 'gold' : 'action.disabled' }}
-                      >
-                        {favorites.has(control.id) ? <StarIcon /> : <StarBorderIcon />}
-                      </IconButton>
-                    </Box>
-                    
-                    <Box sx={{ display: 'flex', gap: 1, mb: 1, flexWrap: 'wrap' }}>
-                      <Chip label={control.type} size="small" color="primary" variant="outlined" />
-                      <Chip label={getKamerName(control.kamerId)} size="small" variant="outlined" />
-                      <Chip label={getVerdiepingName(control.kamerId)} size="small" variant="outlined" />
+                    <Box sx={{ 
+                      display: 'flex', 
+                      alignItems: 'center', 
+                      justifyContent: 'center',
+                      width: { xs: 36, sm: 40 },
+                      height: { xs: 36, sm: 40 },
+                      borderRadius: '50%',
+                      bgcolor: getControlColor(control),
+                      color: 'white',
+                      flexShrink: 0
+                    }}>
+                      {getControlIcon(control)}
                     </Box>
 
-                    {control.omschrijving && (
-                      <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                        {control.omschrijving}
-                      </Typography>
-                    )}
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
+                        <Typography variant="h6" sx={{ fontWeight: 'bold', fontSize: { xs: '1rem', sm: '1.25rem' } }}>
+                          {control.naam}
+                        </Typography>
+                        <IconButton
+                          size="small"
+                          onClick={() => toggleFavorite(control.id)}
+                          sx={{ 
+                            color: favorites.has(control.id) ? 'gold' : 'action.disabled',
+                            width: { xs: 32, sm: 40 },
+                            height: { xs: 32, sm: 40 }
+                          }}
+                        >
+                          {favorites.has(control.id) ? <StarIcon fontSize="small" /> : <StarBorderIcon fontSize="small" />}
+                        </IconButton>
+                      </Box>
+                      
+                      <Box sx={{ display: 'flex', gap: 1, mb: 1, flexWrap: 'wrap' }}>
+                        <Chip label={control.type} size="small" color="primary" variant="outlined" sx={{ fontSize: { xs: '0.7rem', sm: '0.8125rem' } }} />
+                        <Chip label={getKamerName(control.kamerId)} size="small" variant="outlined" sx={{ fontSize: { xs: '0.7rem', sm: '0.8125rem' } }} />
+                        <Chip label={getVerdiepingName(control.kamerId)} size="small" variant="outlined" sx={{ fontSize: { xs: '0.7rem', sm: '0.8125rem' } }} />
+                      </Box>
 
-                    <Typography variant="caption" color="text.secondary">
-                      UPC: {control.upc}
-                    </Typography>
+                      {control.omschrijving && (
+                        <Typography variant="body2" color="text.secondary" sx={{ mb: 1, fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>
+                          {control.omschrijving}
+                        </Typography>
+                      )}
+
+                      <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>
+                        UPC: {control.upc}
+                      </Typography>
+                    </Box>
                   </Box>
 
-                  {/* Controls */}
                   <Box sx={{ 
                     display: 'flex', 
                     alignItems: 'center',
-                    minWidth: 250,
-                    '@media (max-width: 768px)': {
-                      minWidth: '100%',
-                      mt: 2
-                    }
+                    width: { xs: '100%', sm: 'auto' },
+                    minWidth: { xs: 'auto', sm: 250 },
+                    mt: { xs: 1, sm: 0 },
+                    pl: { xs: 0, sm: 0 }
                   }}>
                     {renderControlValue(control)}
                   </Box>

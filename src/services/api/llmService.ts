@@ -37,7 +37,7 @@ export function buildSystemPrompt(
         `- ${s.naam} (ID: ${s.id}): ${s.omschrijving || 'Geen omschrijving'}`
     ).join('\n') || 'Geen scènes beschikbaar'
 
-    return `Je bent een slimme domotica-assistent voor een Nederlands huis. Je helpt gebruikers met het bedienen van hun domotica-systeem.
+    return `Je bent een slimme domotica-assistent voor de applicatie Caelia voor een Nederlands huis. Je helpt gebruikers met het bedienen van hun domotica-systeem.
 
 BESCHIKBARE CONTROLS:
 ${controlsList}

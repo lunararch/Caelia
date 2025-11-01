@@ -19,22 +19,23 @@ export function ActiveSceneIndicator() {
         <Paper 
             elevation={2} 
             sx={{ 
-                p: 2, 
-                mb: 3, 
+                p: { xs: 1.5, sm: 2 }, 
+                mb: { xs: 2, sm: 3 }, 
                 bgcolor: 'success.light',
                 color: 'success.contrastText',
                 display: 'flex',
+                flexDirection: { xs: 'column', sm: 'row' },
                 alignItems: 'center',
-                gap: 2
+                gap: { xs: 1, sm: 2 }
             }}
         >
-            <CheckCircleIcon sx={{ fontSize: 32 }} />
-            <Box sx={{ flexGrow: 1 }}>
-                <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
+            <CheckCircleIcon sx={{ fontSize: { xs: 24, sm: 28, md: 32 } }} />
+            <Box sx={{ flexGrow: 1, textAlign: { xs: 'center', sm: 'left' } }}>
+                <Typography variant="subtitle1" sx={{ fontWeight: 'bold', fontSize: { xs: '0.9rem', sm: '1rem' } }}>
                     Actieve Scène: {activeScene.naam}
                 </Typography>
                 {activeTimeslot && (
-                    <Typography variant="body2">
+                    <Typography variant="body2" sx={{ fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>
                         Via tijdslot: {activeTimeslot.startTime} - {activeTimeslot.endTime}
                     </Typography>
                 )}
@@ -43,7 +44,7 @@ export function ActiveSceneIndicator() {
                 label="ACTIEF" 
                 color="success" 
                 size="small"
-                sx={{ fontWeight: 'bold' }}
+                sx={{ fontWeight: 'bold', fontSize: { xs: '0.7rem', sm: '0.8125rem' } }}
             />
         </Paper>
     )

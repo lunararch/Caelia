@@ -40,7 +40,18 @@ function MainApp() {
             <CssBaseline />
             <Header onMenuClick={() => setIsNavigationOpen(true)} />
             <Navigation isOpen={isNavigationOpen} onClose={() => setIsNavigationOpen(false)} />
-            <Box component="main" sx={{ flexGrow: 1, width: '100%', maxWidth: '1400px', mx: 'auto', px: 3, pt: `${HEADER_HEIGHT}px` }}>
+            <Box 
+                component="main" 
+                sx={{ 
+                    flexGrow: 1, 
+                    width: '100%', 
+                    maxWidth: '1400px', 
+                    mx: 'auto', 
+                    px: { xs: 2, sm: 3 },
+                    pt: `${HEADER_HEIGHT}px`,
+                    pb: { xs: 3, sm: 4 }
+                }}
+            >
                 <Routes>
                     <Route path="/verdiepingen" element={<VerdiepingenPage />} />
                     <Route path="/plattegrond" element={<FloorplanPage />} />

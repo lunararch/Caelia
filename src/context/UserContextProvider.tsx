@@ -8,7 +8,7 @@ export default function UserContextProvider({ children }: PropsWithChildren) {
         setUser(
             role === 'admin'
                 ? { username: 'Admin', role: 'admin' }
-                : { username: 'Jan Peters', role: 'gebruiker' }
+                : { username: 'Tim Hofman', role: 'gebruiker' }
         )
     }
 

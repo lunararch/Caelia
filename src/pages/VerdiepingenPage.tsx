@@ -13,7 +13,7 @@ export function VerdiepingenPage() {
     if (isError || !verdiepingen) return <Alert severity="error">Error loading verdiepingen</Alert>
 
     return (
-        <Box display="flex" flexDirection="column" gap={4} py={3}>
+        <Box display="flex" flexDirection="column" gap={{ xs: 2, sm: 3, md: 4 }} py={{ xs: 2, sm: 3 }}>
             <VerdiepingenAdmin
                 onChange={() => {}}
                 onSelect={(verdieping) => setSelectedVerdieping(verdieping)}
