@@ -109,7 +109,8 @@
         "brightness": 100
       },
       "waarde": {
-        "on_off": "off"
+        "on_off": "on",
+        "brightness": 100
       }
     },
     {
@@ -126,7 +127,8 @@
         "brightness": 100
       },
       "waarde": {
-        "on_off": "off"
+        "on_off": "on",
+        "brightness": 100
       }
     },
     {
@@ -143,7 +145,8 @@
         "brightness": 100
       },
       "waarde": {
-        "on_off": "off"
+        "on_off": "on",
+        "brightness": 100
       }
     },
     {
@@ -160,7 +163,8 @@
         "brightness": 100
       },
       "waarde": {
-        "on_off": "off"
+        "on_off": "on",
+        "brightness": 100
       }
     },
     {
@@ -210,7 +214,7 @@
       },
       "waarde": {
         "on_off": "on",
-        "brightness": 15
+        "brightness": 40
       }
     },
     {
@@ -226,7 +230,7 @@
         "temperature": 17
       },
       "waarde": {
-        "temperature": 22
+        "temperature": 17
       }
     },
     {
@@ -277,7 +281,8 @@
         "brightness": 44
       },
       "waarde": {
-        "on_off": "off"
+        "on_off": "on",
+        "brightness": 44
       }
     },
     {
@@ -294,7 +299,8 @@
         "brightness": 100
       },
       "waarde": {
-        "on_off": "off"
+        "on_off": "off",
+        "brightness": 100
       }
     }
   ],
@@ -428,6 +434,34 @@
       "omschrijving": "lamp 3 of 40%",
       "isGlobal": false,
       "createdBy": "Jan Peters"
+    },
+    {
+      "id": "8c66",
+      "naam": "goede muziek",
+      "kamerIds": [
+        "1",
+        "dbeb"
+      ],
+      "controls": [
+        {
+          "controlId": "791e",
+          "waarde": {
+            "volume": 15,
+            "playlist": "electronic"
+          }
+        },
+        {
+          "controlId": "0856",
+          "waarde": {
+            "volume": 15,
+            "playlist": "electronic"
+          }
+        }
+      ],
+      "image": "",
+      "omschrijving": "",
+      "isGlobal": false,
+      "createdBy": "Tim Hofman"
     }
   ],
   "timeslots": [
