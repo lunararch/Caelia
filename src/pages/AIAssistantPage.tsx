@@ -72,15 +72,92 @@ export function AIAssistantPage() {
 
             recognitionRef.current.onresult = (event: any) => {
                 const transcript = event.results[0][0].transcript
+                console.log('Speech recognition result:', transcript)
                 setInput(transcript)
                 setIsListening(false)
+                
+                setTimeout(() => {
+                    const userMessage: Message = {
+                        id: Date.now().toString(),
+                        role: 'user',
+                        content: transcript,
+                        timestamp: new Date()
+                    }
+                    
+                    setMessages(prev => [...prev, userMessage])
+                    setInput('')
+                    setIsLoading(true)
+                    
+                    const processMessage = async () => {
+                        try {
+                            const chatHistory: ChatMessage[] = messages.slice(-5).map(m => ({
+                                role: m.role,
+                                content: m.content
+                            }))
+
+                            chatHistory.push({
+                                role: 'user',
+                                content: transcript
+                            })
+
+                            const llmResponse = await sendChatMessage(chatHistory, controls, scenes, kamers)
+
+                            const assistantMessage: Message = {
+                                id: (Date.now() + 1).toString(),
+                                role: 'assistant',
+                                content: llmResponse.response,
+                                timestamp: new Date(),
+                                action: llmResponse.action
+                            }
+
+                            setMessages(prev => [...prev, assistantMessage])
+
+                            if (llmResponse.action && (llmResponse.action.type === 'control' || llmResponse.action.type === 'scene')) {
+                                await executeAction(llmResponse.action)
+                            }
+                        } catch (error: any) {
+                            const errorMessage: Message = {
+                                id: (Date.now() + 1).toString(),
+                                role: 'assistant',
+                                content: error.message || 'Sorry, er is iets misgegaan. Probeer het opnieuw.',
+                                timestamp: new Date()
+                            }
+                            setMessages(prev => [...prev, errorMessage])
+                        } finally {
+                            setIsLoading(false)
+                        }
+                    }
+                    
+                    processMessage()
+                }, 100) 
             }
 
-            recognitionRef.current.onerror = () => {
+            recognitionRef.current.onerror = (event: any) => {
+                console.error('Speech recognition error:', event.error, event)
                 setIsListening(false)
+                
+                let errorMessage = 'Spraakherkenning mislukt. Probeer opnieuw.'
+                
+                switch (event.error) {
+                    case 'no-speech':
+                        errorMessage = 'Geen spraak gedetecteerd. Probeer het opnieuw.'
+                        break
+                    case 'audio-capture':
+                        errorMessage = 'Geen microfoon gevonden. Controleer je apparaat.'
+                        break
+                    case 'not-allowed':
+                        errorMessage = 'Microfoon toegang geweigerd. Sta microfoon toe in browser instellingen.'
+                        break
+                    case 'network':
+                        errorMessage = 'Netwerkfout met Google Speech API. Web Speech API vereist een actieve internetverbinding. Controleer je verbinding of gebruik de text input.'
+                        break
+                    case 'aborted':
+                        return
+                }
+                
                 setSnackbar({
                     open: true,
-                    message: 'Spraakherkenning mislukt. Probeer opnieuw.',
+                    message: errorMessage,
                     severity: 'error'
                 })
             }
@@ -99,7 +176,7 @@ export function AIAssistantPage() {
         if (!recognitionRef.current) {
             setSnackbar({
                 open: true,
-                message: 'Spraakherkenning wordt niet ondersteund in deze browser.',
+                message: 'Spraakherkenning wordt niet ondersteund in deze browser. Gebruik Chrome, Edge of Safari.',
                 severity: 'error'
             })
             return
@@ -109,8 +186,18 @@ export function AIAssistantPage() {
             recognitionRef.current.stop()
             setIsListening(false)
         } else {
-            recognitionRef.current.start()
-            setIsListening(true)
+            try {
+                recognitionRef.current.start()
+                setIsListening(true)
+                console.log('Speech recognition started')
+            } catch (error) {
+                console.error('Failed to start speech recognition:', error)
+                setSnackbar({
+                    open: true,
+                    message: 'Kon spraakherkenning niet starten. Probeer de pagina te verversen.',
+                    severity: 'error'
+                })
+            }
         }
     }
 
