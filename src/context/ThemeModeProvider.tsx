@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ThemeModeContext } from './ThemeModeContext'
 import type { ThemeMode } from './ThemeModeContext'
@@ -31,7 +31,7 @@ export default function ThemeModeProvider({ children }: ThemeModeProviderProps) 
         }
     }, [mode])
 
-    const value = useMemo(() => ({ mode, setMode }), [mode])
+    const value = { mode, setMode }
 
     return (
         <ThemeModeContext.Provider value={value}>

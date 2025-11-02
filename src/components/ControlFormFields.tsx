@@ -16,7 +16,6 @@ export function ControlFormFields({ controlType, defaultWaarde, onDefaultWaardeC
                 Standaardwaarden
             </Typography>
 
-            {/* Licht Controls */}
             {controlType === 'licht' && (
                 <Stack spacing={2}>
                     <FormControl fullWidth>
@@ -54,7 +53,6 @@ export function ControlFormFields({ controlType, defaultWaarde, onDefaultWaardeC
                 </Stack>
             )}
 
-            {/* Verwarming Controls */}
             {controlType === 'verwarming' && (
                 <Box>
                     <Typography variant="body2" gutterBottom>
@@ -75,7 +73,6 @@ export function ControlFormFields({ controlType, defaultWaarde, onDefaultWaardeC
                 </Box>
             )}
 
-            {/* Deurslot Controls */}
             {controlType === 'deurslot' && (
                 <FormControl fullWidth>
                     <InputLabel>Deurstatus</InputLabel>
@@ -92,7 +89,6 @@ export function ControlFormFields({ controlType, defaultWaarde, onDefaultWaardeC
                 </FormControl>
             )}
 
-            {/* Audio Controls */}
             {controlType === 'audio' && (
                 <Stack spacing={2}>
                     <Box>

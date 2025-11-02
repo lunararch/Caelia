@@ -54,13 +54,11 @@ export default function TimeslotsAdmin() {
     const [timeslotToDelete, setTimeslotToDelete] = useState<Timeslot | null>(null)
     const [validationError, setValidationError] = useState<string | null>(null)
 
-    // Helper function to convert time string to minutes since midnight
     const timeToMinutes = (time: string): number => {
         const [hours, minutes] = time.split(':').map(Number)
         return hours * 60 + minutes
     }
 
-    // Check if two timeslots overlap
     const timeslotsOverlap = (
         start1: string, 
         end1: string, 
@@ -72,26 +70,21 @@ export default function TimeslotsAdmin() {
         const start2Minutes = timeToMinutes(start2)
         const end2Minutes = timeToMinutes(end2)
 
-        // Check for overlap
         return (start1Minutes < end2Minutes && end1Minutes > start2Minutes)
     }
 
-    // Validate timeslot doesn't overlap with existing ones
     const validateTimeslot = (
         startTime: string, 
         endTime: string, 
         currentEditId: string | null
     ): string | null => {
-        // Check if end time is after start time
         if (timeToMinutes(endTime) <= timeToMinutes(startTime)) {
             return 'Eindtijd moet na starttijd zijn'
         }
 
         if (!timeslots) return null
 
-        // Check for overlaps with other timeslots
         for (const timeslot of timeslots) {
-            // Skip the current timeslot if we're editing
             if (currentEditId && timeslot.id === currentEditId) continue
 
             if (timeslotsOverlap(startTime, endTime, timeslot.startTime, timeslot.endTime)) {
@@ -170,12 +163,10 @@ export default function TimeslotsAdmin() {
         const newForm = { ...form, [field]: value }
         setForm(newForm)
         
-        // Validate on change
         const error = validateTimeslot(newForm.startTime, newForm.endTime, editId)
         setValidationError(error)
     }
 
-    // Sort timeslots by start time
     const sortedTimeslots = timeslots?.sort((a, b) => 
         timeToMinutes(a.startTime) - timeToMinutes(b.startTime)
     )
@@ -295,7 +286,6 @@ export default function TimeslotsAdmin() {
                 <AddIcon />
             </Fab>
 
-            {/* Add/Edit Dialog */}
             <Dialog 
                 open={formDialogOpen} 
                 onClose={() => { setFormDialogOpen(false); resetForm(); }} 
@@ -345,7 +335,7 @@ export default function TimeslotsAdmin() {
                                 required
                                 fullWidth
                                 InputLabelProps={{ shrink: true }}
-                                inputProps={{ step: 300 }} // 5 min intervals
+                                inputProps={{ step: 300 }}
                             />
 
                             <TextField
@@ -356,7 +346,7 @@ export default function TimeslotsAdmin() {
                                 required
                                 fullWidth
                                 InputLabelProps={{ shrink: true }}
-                                inputProps={{ step: 300 }} // 5 min intervals
+                                inputProps={{ step: 300 }}
                             />
 
                             <Alert severity="info">
@@ -381,7 +371,6 @@ export default function TimeslotsAdmin() {
                 </form>
             </Dialog>
 
-            {/* Delete Confirmation Dialog */}
             <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)}>
                 <DialogTitle>Tijdslot Verwijderen</DialogTitle>
                 <DialogContent>

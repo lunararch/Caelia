@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useKamers, useAddKamer, useUpdateKamer, useDeleteKamer } from '../hooks/useKamers.ts'
 import { type Kamer } from '../model/kamer.ts'
 import {
@@ -19,8 +19,7 @@ import {
     Divider,
     Paper,
     Chip,
-    CardContent,
-    Fab
+    CardContent
 } from '@mui/material'
 import EditIcon from '@mui/icons-material/Edit'
 import DeleteIcon from '@mui/icons-material/Delete'
@@ -37,13 +36,8 @@ interface KamersAdminProps {
     verdiepingHeight: number
 }
 
-export default function KamersAdmin({ verdiepingId, verdiepingWidth, verdiepingHeight }: KamersAdminProps) {
-    const { kamers, isLoading, isError } = useKamers(verdiepingId)
-    const { addKamer } = useAddKamer()
-    const { updateKamer } = useUpdateKamer()
-    const { deleteKamer } = useDeleteKamer()
-
-    const [form, setForm] = useState<KamerForm>({
+function createEmptyKamerForm(verdiepingId: string): KamerForm {
+    return {
         naam: '',
         verdiepingId,
         x: 0,
@@ -51,11 +45,16 @@ export default function KamersAdmin({ verdiepingId, verdiepingWidth, verdiepingH
         width: 100,
         height: 100,
         omschrijving: ''
-    })
+    }
+}
 
-    useEffect(() => {
-        setForm(f => ({ ...f, verdiepingId }))
-    }, [verdiepingId])
+export default function KamersAdmin({ verdiepingId, verdiepingWidth, verdiepingHeight }: KamersAdminProps) {
+    const { kamers, isLoading, isError } = useKamers(verdiepingId)
+    const { addKamer } = useAddKamer()
+    const { updateKamer } = useUpdateKamer()
+    const { deleteKamer } = useDeleteKamer()
+
+    const [form, setForm] = useState<KamerForm>(() => createEmptyKamerForm(verdiepingId))
 
     const [editId, setEditId] = useState<string | null>(null)
     const [formDialogOpen, setFormDialogOpen] = useState(false)
@@ -76,15 +75,7 @@ export default function KamersAdmin({ verdiepingId, verdiepingWidth, verdiepingH
     }
 
     const resetForm = () => {
-        setForm({
-            naam: '',
-            verdiepingId,
-            x: 0,
-            y: 0,
-            width: 100,
-            height: 100,
-            omschrijving: ''
-        })
+        setForm(createEmptyKamerForm(verdiepingId))
         setEditId(null)
     }
 
@@ -219,16 +210,6 @@ export default function KamersAdmin({ verdiepingId, verdiepingWidth, verdiepingH
                 </>
             )}
 
-            <Fab 
-                color="secondary" 
-                aria-label="add"
-                onClick={openAddDialog}
-                sx={{ position: 'fixed', bottom: 24, right: 24 }}
-            >
-                <AddIcon />
-            </Fab>
-
-            {/* Form Dialog */}
             <Dialog 
                 open={formDialogOpen} 
                 onClose={() => { setFormDialogOpen(false); resetForm(); }}
@@ -330,7 +311,6 @@ export default function KamersAdmin({ verdiepingId, verdiepingWidth, verdiepingH
                 </form>
             </Dialog>
 
-            {/* Details Dialog */}
             <Dialog 
                 open={detailsDialogOpen} 
                 onClose={() => setDetailsDialogOpen(false)}

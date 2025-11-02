@@ -246,11 +246,11 @@ export default function ControlsAdmin({ kamerId, kamerWidth = 100, kamerHeight =
                 </Box>
             </Paper>
 
-            <Fab 
-                color="primary" 
+            <Fab
+                color="primary"
                 aria-label="add"
                 onClick={openAddDialog}
-                sx={{ position: 'fixed', bottom: 24, right: 100 }}
+                sx={{ position: 'fixed', bottom: 24, right: 24, zIndex: 1200 }}
             >
                 <AddIcon />
             </Fab>

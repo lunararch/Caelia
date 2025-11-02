@@ -109,8 +109,8 @@
         "brightness": 100
       },
       "waarde": {
-        "on_off": "off",
-        "brightness": 0
+        "on_off": "on",
+        "brightness": 100
       }
     },
     {
@@ -127,8 +127,8 @@
         "brightness": 100
       },
       "waarde": {
-        "on_off": "off",
-        "brightness": 0
+        "on_off": "on",
+        "brightness": 100
       }
     },
     {
@@ -145,8 +145,8 @@
         "brightness": 100
       },
       "waarde": {
-        "on_off": "off",
-        "brightness": 0
+        "on_off": "on",
+        "brightness": 100
       }
     },
     {
@@ -163,8 +163,8 @@
         "brightness": 100
       },
       "waarde": {
-        "on_off": "off",
-        "brightness": 0
+        "on_off": "on",
+        "brightness": 100
       }
     },
     {

@@ -12,6 +12,6 @@ export interface Scene {
     controls: SceneControl[];
     image?: string;
     omschrijving?: string;
-    isGlobal?: boolean; // true for admin global scenes, false/undefined for user personal scenes
-    createdBy?: string; // username of the user who created the scene
+    isGlobal?: boolean;
+    createdBy?: string;
 }

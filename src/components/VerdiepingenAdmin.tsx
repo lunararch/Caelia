@@ -24,8 +24,7 @@ import {
     Paper,
     Divider,
     Chip,
-    CardContent,
-    Fab
+    CardContent
 } from '@mui/material'
 import EditIcon from '@mui/icons-material/Edit'
 import DeleteIcon from '@mui/icons-material/Delete'
@@ -115,11 +114,20 @@ export default function VerdiepingenAdmin({ onChange, onSelect }: VerdiepingenAd
     return (
         <Box>
             <Paper elevation={3} sx={{ p: 3, mb: 3 }}>
-                <Stack direction="row" spacing={2} alignItems="center" mb={2}>
-                    <LayersIcon color="primary" sx={{ fontSize: 32 }} />
-                    <Typography variant="h4" component="h2">
-                        Verdiepingen Beheren
-                    </Typography>
+                <Stack direction="row" spacing={2} alignItems="center" justifyContent="space-between" mb={2}>
+                    <Stack direction="row" spacing={2} alignItems="center">
+                        <LayersIcon color="primary" sx={{ fontSize: 32 }} />
+                        <Typography variant="h4" component="h2">
+                            Verdiepingen Beheren
+                        </Typography>
+                    </Stack>
+                    <Button 
+                        variant="contained" 
+                        startIcon={<AddIcon />}
+                        onClick={openAddDialog}
+                    >
+                        Verdieping Toevoegen
+                    </Button>
                 </Stack>
                 <Divider sx={{ mb: 3 }} />
                 
@@ -175,16 +183,6 @@ export default function VerdiepingenAdmin({ onChange, onSelect }: VerdiepingenAd
                 </Box>
             </Paper>
 
-            <Fab 
-                color="primary" 
-                aria-label="add"
-                onClick={openAddDialog}
-                sx={{ position: 'fixed', bottom: 24, right: 24 }}
-            >
-                <AddIcon />
-            </Fab>
-
-            {/* Form Dialog */}
             <Dialog 
                 open={formDialogOpen} 
                 onClose={() => { setFormDialogOpen(false); resetForm(); }}
@@ -262,7 +260,6 @@ export default function VerdiepingenAdmin({ onChange, onSelect }: VerdiepingenAd
                 </form>
             </Dialog>
 
-            {/* Details Dialog */}
             <Dialog 
                 open={detailsDialogOpen} 
                 onClose={() => setDetailsDialogOpen(false)}

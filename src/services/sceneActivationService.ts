@@ -18,7 +18,7 @@ export async function activateScene(scene: Scene): Promise<void> {
             console.log(`Successfully updated control ${control.naam}`);
         } catch (error) {
             console.error(`Failed to update control ${sceneControl.controlId}:`, error)
-            throw error; // Re-throw to let caller know something failed
+            throw error;
         }
     })
 

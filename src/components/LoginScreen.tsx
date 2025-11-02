@@ -1,8 +1,19 @@
 import { useUser } from '../context/UserContext.ts'
 import { Card, Typography, Stack, Button, Box } from '@mui/material'
+import { useNavigate } from 'react-router'
 
 export default function LoginScreen() {
   const { login } = useUser()
+  const navigate = useNavigate()
+
+  const handleLogin = (role: 'admin' | 'gebruiker') => {
+    login(role)
+    if (role === 'admin') {
+      navigate('/verdiepingen')
+    } else {
+      navigate('/controls')
+    }
+  }
 
   return (
     <Box
@@ -17,10 +28,10 @@ export default function LoginScreen() {
           Kies een rol om in te loggen
         </Typography>
         <Stack spacing={2} mt={3}>
-          <Button variant="contained" size="large" onClick={() => login('admin')} sx={{ fontSize: { xs: '0.9rem', sm: '1rem' } }}>
+          <Button variant="contained" size="large" onClick={() => handleLogin('admin')} sx={{ fontSize: { xs: '0.9rem', sm: '1rem' } }}>
             Login als Admin
           </Button>
-          <Button variant="outlined" size="large" onClick={() => login('gebruiker')} sx={{ fontSize: { xs: '0.9rem', sm: '1rem' } }}>
+          <Button variant="outlined" size="large" onClick={() => handleLogin('gebruiker')} sx={{ fontSize: { xs: '0.9rem', sm: '1rem' } }}>
             Login als Gebruiker
           </Button>
         </Stack>
