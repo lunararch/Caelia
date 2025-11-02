@@ -91,8 +91,8 @@
         "playlist": "pop"
       },
       "waarde": {
-        "volume": 7,
-        "playlist": "pop"
+        "volume": 20,
+        "playlist": "electronic"
       }
     },
     {
@@ -109,8 +109,8 @@
         "brightness": 100
       },
       "waarde": {
-        "on_off": "on",
-        "brightness": 100
+        "on_off": "off",
+        "brightness": 0
       }
     },
     {
@@ -127,8 +127,8 @@
         "brightness": 100
       },
       "waarde": {
-        "on_off": "on",
-        "brightness": 100
+        "on_off": "off",
+        "brightness": 0
       }
     },
     {
@@ -146,7 +146,7 @@
       },
       "waarde": {
         "on_off": "on",
-        "brightness": 100
+        "brightness": 44
       }
     },
     {
@@ -164,7 +164,7 @@
       },
       "waarde": {
         "on_off": "on",
-        "brightness": 100
+        "brightness": 62
       }
     },
     {
@@ -214,7 +214,7 @@
       },
       "waarde": {
         "on_off": "on",
-        "brightness": 40
+        "brightness": 15
       }
     },
     {
@@ -230,7 +230,7 @@
         "temperature": 17
       },
       "waarde": {
-        "temperature": 17
+        "temperature": 22
       }
     },
     {
@@ -346,15 +346,29 @@
           }
         },
         {
+          "controlId": "68a0",
+          "waarde": {
+            "locked": false
+          }
+        },
+        {
           "controlId": "1f3b",
           "waarde": {
             "locked": false
           }
         },
         {
-          "controlId": "68a0",
+          "controlId": "550c",
           "waarde": {
-            "locked": false
+            "on_off": "on",
+            "brightness": 62
+          }
+        },
+        {
+          "controlId": "8c00",
+          "waarde": {
+            "on_off": "on",
+            "brightness": 44
           }
         }
       ],
@@ -364,7 +378,7 @@
     },
     {
       "id": "d4d1",
-      "naam": "comfy movie scene",
+      "naam": "comfy movie scene test",
       "kamerIds": [
         "dbeb"
       ],
