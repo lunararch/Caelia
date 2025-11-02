@@ -55,9 +55,15 @@ export function ChatMessage({ message }: ChatMessageProps) {
                     {message.action && (
                         <Box sx={{ mt: 1 }}>
                             <Chip
-                                label={message.action.type === 'control' ? 'Control aangepast' : 'Scène geactiveerd'}
+                                label={
+                                    message.action.type === 'control' 
+                                        ? 'Control aangepast' 
+                                        : message.action.type === 'scene'
+                                        ? 'Scène geactiveerd'
+                                        : 'Informatief'
+                                }
                                 size="small"
-                                color="success"
+                                color={message.action.type === 'query' ? 'default' : 'success'}
                                 sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
                             />
                         </Box>

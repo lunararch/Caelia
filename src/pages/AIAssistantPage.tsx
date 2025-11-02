@@ -103,7 +103,8 @@ export function AIAssistantPage() {
     }
 
     const { isListening, isSupported, startListening, stopListening } = useSpeechRecognition(
-        handleSpeechResult
+        handleSpeechResult,
+        handleSpeechError
     )
 
     const toggleListening = () => {

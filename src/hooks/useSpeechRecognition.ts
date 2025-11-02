@@ -32,6 +32,11 @@ interface SpeechRecognitionAlternative {
     confidence: number
 }
 
+interface SpeechRecognitionErrorEvent extends Event {
+    error: string
+    message: string
+}
+
 declare global {
     interface Window {
         SpeechRecognition?: new () => SpeechRecognition
@@ -39,10 +44,20 @@ declare global {
     }
 }
 
-export function useSpeechRecognition(onResult: (transcript: string) => void) {
+export function useSpeechRecognition(
+    onResult: (transcript: string) => void,
+    onError?: (errorCode: string) => void
+) {
     const [isListening, setIsListening] = useState(false)
     const [isSupported, setIsSupported] = useState(false)
     const recognitionRef = useRef<SpeechRecognition | null>(null)
+    const onResultRef = useRef(onResult)
+    const onErrorRef = useRef(onError)
+
+    useEffect(() => {
+        onResultRef.current = onResult
+        onErrorRef.current = onError
+    }, [onResult, onError])
 
     useEffect(() => {
         const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition
@@ -57,7 +72,7 @@ export function useSpeechRecognition(onResult: (transcript: string) => void) {
             recognition.addEventListener('result', (event: Event) => {
                 const e = event as SpeechRecognitionEvent
                 const transcript = e.results[0][0].transcript
-                onResult(transcript)
+                onResultRef.current(transcript)
             })
 
             recognition.addEventListener('end', () => {
@@ -65,8 +80,19 @@ export function useSpeechRecognition(onResult: (transcript: string) => void) {
             })
 
             recognition.addEventListener('error', (event: Event) => {
+                const e = event as SpeechRecognitionErrorEvent
+                
+                if (e.error === 'aborted') {
+                    setIsListening(false)
+                    return
+                }
+                
                 console.error('Speech recognition error:', event)
                 setIsListening(false)
+                
+                if (onErrorRef.current) {
+                    onErrorRef.current(e.error)
+                }
             })
 
             recognitionRef.current = recognition
@@ -77,7 +103,7 @@ export function useSpeechRecognition(onResult: (transcript: string) => void) {
                 recognitionRef.current.abort()
             }
         }
-    }, [onResult])
+    }, [])
 
     const startListening = () => {
         if (recognitionRef.current && !isListening) {

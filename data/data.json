@@ -91,8 +91,8 @@
         "playlist": "pop"
       },
       "waarde": {
-        "volume": 20,
-        "playlist": "electronic"
+        "volume": 7,
+        "playlist": "pop"
       }
     },
     {
@@ -145,8 +145,8 @@
         "brightness": 100
       },
       "waarde": {
-        "on_off": "on",
-        "brightness": 44
+        "on_off": "off",
+        "brightness": 0
       }
     },
     {
@@ -163,8 +163,8 @@
         "brightness": 100
       },
       "waarde": {
-        "on_off": "on",
-        "brightness": 62
+        "on_off": "off",
+        "brightness": 0
       }
     },
     {
@@ -214,7 +214,7 @@
       },
       "waarde": {
         "on_off": "on",
-        "brightness": 15
+        "brightness": 40
       }
     },
     {
@@ -230,7 +230,7 @@
         "temperature": 17
       },
       "waarde": {
-        "temperature": 22
+        "temperature": 17
       }
     },
     {
