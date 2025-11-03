@@ -49,7 +49,7 @@ export function SceneCard({
                 transition: 'all 0.3s'
             }}
         >
-            {scene.image && (
+            {scene.image ? (
                 <CardMedia
                     component="img"
                     height="140"
@@ -57,6 +57,21 @@ export function SceneCard({
                     alt={scene.naam}
                     sx={{ objectFit: 'cover' }}
                 />
+            ) : (
+                <Box 
+                    sx={{ 
+                        height: 140, 
+                        display: 'flex', 
+                        alignItems: 'center', 
+                        justifyContent: 'center',
+                        bgcolor: 'primary.light',
+                        color: 'primary.contrastText'
+                    }}
+                >
+                    <Avatar sx={{ width: 60, height: 60, fontSize: '1.5rem', bgcolor: 'primary.main' }}>
+                        {scene.naam.substring(0, 2).toUpperCase()}
+                    </Avatar>
+                </Box>
             )}
             <CardContent sx={{ flexGrow: 1, p: { xs: 2, sm: 2 } }}>
                 <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, mb: 1 }}>

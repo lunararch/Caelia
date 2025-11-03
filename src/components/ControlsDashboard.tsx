@@ -182,12 +182,14 @@ export default function ControlsDashboard() {
                     Geen controls gevonden. Probeer een andere zoekterm of filter.
                 </Alert>
             ) : (
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 1.5, sm: 2 } }}>
+                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: { xs: 1.5, sm: 2 } }}>
                     {filteredControls.map(control => (
-                        <Card key={control.id} sx={{
-                            border: favorites.has(control.id) ? '2px solid gold' : undefined
-                        }}>
-                            <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+                        <Box key={control.id}>
+                            <Card sx={{
+                                width: '100%',
+                                border: favorites.has(control.id) ? '2px solid gold' : undefined
+                            }}>
+                                <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
                                 <Box sx={{
                                     display: 'flex',
                                     flexDirection: { xs: 'column', sm: 'row' },
@@ -260,8 +262,9 @@ export default function ControlsDashboard() {
                                         <ControlInteraction control={control} onUpdate={handleControlUpdate} />
                                     </Box>
                                 </Box>
-                            </CardContent>
-                        </Card>
+                                </CardContent>
+                            </Card>
+                        </Box>
                     ))}
                 </Box>
             )}

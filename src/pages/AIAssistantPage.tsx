@@ -141,11 +141,11 @@ export function AIAssistantPage() {
                 message,
                 severity: 'success'
             })
-        } catch (error: any) {
+        } catch (error) {
             console.error('Action execution error:', error)
             setSnackbar({
                 open: true,
-                message: error.message || 'Fout bij uitvoeren van actie.',
+                message: error instanceof Error ? error.message : 'Fout bij uitvoeren van actie.',
                 severity: 'error'
             })
         }
@@ -178,11 +178,11 @@ export function AIAssistantPage() {
             if (llmResponse.action) {
                 await executeAction(llmResponse.action)
             }
-        } catch (error: any) {
+        } catch (error) {
             const errorMessage: Message = {
                 id: (Date.now() + 1).toString(),
                 role: 'assistant',
-                content: error.message || 'Sorry, er is iets misgegaan. Probeer het opnieuw.',
+                content: error instanceof Error ? error.message : 'Sorry, er is iets misgegaan. Probeer het opnieuw.',
                 timestamp: new Date()
             }
             setMessages(prev => [...prev, errorMessage])

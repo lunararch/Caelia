@@ -28,6 +28,7 @@ import VolumeUpIcon from '@mui/icons-material/VolumeUp'
 import VolumeOffIcon from '@mui/icons-material/VolumeOff'
 import VolumeMuteIcon from '@mui/icons-material/VolumeMute'
 import type { Control } from '../model/control.ts'
+import type { Kamer } from '../model/kamer.ts'
 import { ControlInteractionDialog } from '../components/ControlInteractionDialog.tsx'
 import { useUser } from '../context/UserContext.ts'
 
@@ -83,7 +84,7 @@ const getControlColor = (control: Control) => {
     }
 }
 
-function KamerFloorplanView({ kamerId, kamer, onControlClick }: { kamerId: string, kamer: any, onControlClick: (control: Control) => void }) {
+function KamerFloorplanView({ kamerId, kamer, onControlClick }: { kamerId: string, kamer: Kamer, onControlClick: (control: Control) => void }) {
     const { controls } = useControls(kamerId)
 
     return (

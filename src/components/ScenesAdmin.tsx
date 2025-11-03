@@ -7,6 +7,7 @@ import { useTimeslots } from '../hooks/useTimeslots'
 import { useTimeslotPolling } from '../hooks/useTimeslotPolling'
 import { activateScene } from '../services/sceneActivationService'
 import type { Scene, SceneControl } from '../model/scene'
+import type { ControlValue } from '../model/control'
 import {
     Box,
     Button,
@@ -56,7 +57,7 @@ export default function ScenesAdmin() {
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
     const [sceneToDelete, setSceneToDelete] = useState<Scene | null>(null)
     const [selectedControls, setSelectedControls] = useState<Set<string>>(new Set())
-    const [controlValues, setControlValues] = useState<Map<string, any>>(new Map())
+    const [controlValues, setControlValues] = useState<Map<string, ControlValue>>(new Map())
     const [expandedControls, setExpandedControls] = useState<Set<string>>(new Set())
     const [activatingSceneId, setActivatingSceneId] = useState<string | null>(null)
     const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
@@ -90,9 +91,10 @@ export default function ScenesAdmin() {
     const handleSave = () => {
         const sceneControls: SceneControl[] = Array.from(selectedControls).map(controlId => {
             const control = controls?.find(c => c.id === controlId)
+            const waarde = controlValues.get(controlId) || (control ? getDefaultControlValue(control) : { on_off: 'off', brightness: 0 })
             return {
                 controlId,
-                waarde: controlValues.get(controlId) || (control ? getDefaultControlValue(control) : '')
+                waarde
             }
         })
 
@@ -165,7 +167,7 @@ export default function ScenesAdmin() {
         setControlValues(newValues)
     }
 
-    const handleControlValueChange = (controlId: string, value: any) => {
+    const handleControlValueChange = (controlId: string, value: ControlValue) => {
         setControlValues(new Map(controlValues).set(controlId, value))
     }
 

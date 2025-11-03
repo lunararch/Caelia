@@ -15,7 +15,7 @@ export interface LLMAction {
     controlId?: string
     controlIds?: string[]
     sceneId?: string
-    value?: any
+    value?: Record<string, string | number | boolean>
     roomName?: string
     controlType?: string
     response?: string
@@ -147,7 +147,7 @@ export async function sendChatMessage(
             const parsed = JSON.parse(assistantMessage)
 
             if (Array.isArray(parsed)) {
-                const actions = parsed.map((p: any) => {
+                const actions = parsed.map((p: { action?: string; controlId?: string; controlIds?: string[]; value?: Record<string, string | number | boolean>; sceneId?: string; response?: string }) => {
                     if (p.action === 'control') {
                         const controlIds = p.controlIds || (p.controlId ? [p.controlId] : [])
                         return {

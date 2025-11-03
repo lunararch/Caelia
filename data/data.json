@@ -110,7 +110,7 @@
       },
       "waarde": {
         "on_off": "on",
-        "brightness": 23
+        "brightness": 100
       }
     },
     {
@@ -127,8 +127,8 @@
         "brightness": 100
       },
       "waarde": {
-        "on_off": "off",
-        "brightness": 0
+        "on_off": "on",
+        "brightness": 100
       }
     },
     {
@@ -145,8 +145,8 @@
         "brightness": 100
       },
       "waarde": {
-        "on_off": "off",
-        "brightness": 0
+        "on_off": "on",
+        "brightness": 100
       }
     },
     {
@@ -264,7 +264,7 @@
         "temperature": 16
       },
       "waarde": {
-        "temperature": 16
+        "temperature": 15
       }
     },
     {
