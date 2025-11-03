@@ -1,0 +1,70 @@
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Tuned halo gradient: lighter and less blue (warmer, pale neutral stops) -->
+    <radialGradient id="haloGradientDark" cx="50%" cy="50%">
+      <stop offset="0%" style="stop-color:#FBF9F8;stop-opacity:0.95" />
+      <stop offset="50%" style="stop-color:#F3EEE9;stop-opacity:0.9" />
+      <stop offset="100%" style="stop-color:#ECE7E2;stop-opacity:0.85" />
+    </radialGradient>
+
+    <!-- Upper wing gradient (darker tones) -->
+    <linearGradient id="wing1Dark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3C4A7A;stop-opacity:0.95" />
+      <stop offset="100%" style="stop-color:#2B3658;stop-opacity:0.9" />
+    </linearGradient>
+
+    <!-- Lower wing gradient (accent) -->
+    <linearGradient id="wing2Dark" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#4B6DAF;stop-opacity:0.9" />
+      <stop offset="100%" style="stop-color:#2B3A67;stop-opacity:0.85" />
+    </linearGradient>
+
+    <!-- Side curve gradient (subtle dark) -->
+    <linearGradient id="sideCurveDark" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" style="stop-color:#27324F;stop-opacity:0.9" />
+      <stop offset="50%" style="stop-color:#37456B;stop-opacity:0.9" />
+      <stop offset="100%" style="stop-color:#27324F;stop-opacity:0.8" />
+    </linearGradient>
+
+    <!-- Core light gradient for inner glow (muted on dark) -->
+    <radialGradient id="coreLightDark" cx="50%" cy="50%">
+      <stop offset="0%" style="stop-color:#AFC8FF;stop-opacity:0.95" />
+      <stop offset="40%" style="stop-color:#7F9ED8;stop-opacity:0.9" />
+      <stop offset="100%" style="stop-color:#4B6DAF;stop-opacity:0.8" />
+    </radialGradient>
+  </defs>
+
+  <!-- Dark halo background -->
+  <circle cx="100" cy="100" r="85" fill="url(#haloGradientDark)" />
+
+  <!-- Upper flowing wing curve -->
+  <path d="M 40 100 Q 70 50, 100 45 Q 130 50, 160 100 Q 130 90, 100 88 Q 70 90, 40 100 Z" 
+        fill="url(#wing1Dark)" />
+
+  <!-- Lower flowing wing curve -->
+  <path d="M 40 100 Q 70 150, 100 155 Q 130 150, 160 100 Q 130 110, 100 112 Q 70 110, 40 100 Z" 
+        fill="url(#wing2Dark)" />
+
+  <!-- Left side arc -->
+  <path d="M 100 50 Q 50 70, 45 100 Q 50 130, 100 150 Q 70 130, 65 100 Q 70 70, 100 50 Z" 
+        fill="url(#sideCurveDark)" opacity="0.9" />
+
+  <!-- Right side arc -->
+  <path d="M 100 50 Q 150 70, 155 100 Q 150 130, 100 150 Q 130 130, 135 100 Q 130 70, 100 50 Z" 
+        fill="url(#sideCurveDark)" opacity="0.9" />
+
+  <!-- Central radiant circle - outer ring (muted stroke) -->
+  <circle cx="100" cy="100" r="32" fill="none" stroke="#91A7D9" stroke-width="1.5" opacity="0.85" />
+
+  <!-- Central radiant circle - middle -->
+  <circle cx="100" cy="100" r="26" fill="url(#coreLightDark)" opacity="0.95" />
+
+  <!-- Inner light core -->
+  <circle cx="100" cy="100" r="18" fill="#EAF2FF" opacity="0.95" />
+
+  <!-- Subtle inner ring detail -->
+  <circle cx="100" cy="100" r="12" fill="none" stroke="#7F9ED8" stroke-width="1" opacity="0.85" />
+
+  <!-- Tiny highlight -->
+  <circle cx="105" cy="95" r="4" fill="#FFFFFF" opacity="0.9" />
+</svg>

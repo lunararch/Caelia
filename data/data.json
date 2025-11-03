@@ -74,7 +74,7 @@
         "temperature": 18
       },
       "waarde": {
-        "temperature": 15
+        "temperature": 28
       }
     },
     {
@@ -92,7 +92,7 @@
       },
       "waarde": {
         "playlist": "classic",
-        "volume": 15
+        "volume": 13
       }
     },
     {
@@ -110,7 +110,7 @@
       },
       "waarde": {
         "on_off": "on",
-        "brightness": 20
+        "brightness": 23
       }
     },
     {
@@ -127,8 +127,8 @@
         "brightness": 100
       },
       "waarde": {
-        "on_off": "on",
-        "brightness": 20
+        "on_off": "off",
+        "brightness": 0
       }
     },
     {
@@ -145,8 +145,8 @@
         "brightness": 100
       },
       "waarde": {
-        "on_off": "on",
-        "brightness": 20
+        "on_off": "off",
+        "brightness": 0
       }
     },
     {
@@ -163,8 +163,8 @@
         "brightness": 100
       },
       "waarde": {
-        "on_off": "on",
-        "brightness": 20
+        "on_off": "off",
+        "brightness": 0
       }
     },
     {

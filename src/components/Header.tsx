@@ -1,4 +1,6 @@
 import { Box, Divider, IconButton, Stack, Typography, Button, Menu, MenuItem, ListItemIcon, ListItemText } from "@mui/material"
+import logoLight from "../assets/caelia-logo-light.svg"
+import logoDark from "../assets/caelia-logo-dark.svg"
 import MenuIcon from "@mui/icons-material/Menu"
 import Brightness4Icon from "@mui/icons-material/Brightness4"
 import Brightness7Icon from "@mui/icons-material/Brightness7"
@@ -60,11 +62,33 @@ export function Header({ onMenuClick }: HeaderProps) {
                     width: '100%' 
                 }}
             >
-                <Stack direction="row" spacing={{ xs: 1, sm: 2 }} alignItems="center">
+                <Stack direction="row" spacing={{ xs: 0.5, sm: 1 }} alignItems="center">
                     <IconButton onClick={onMenuClick}>
                         <MenuIcon />
                     </IconButton>
-                    <Typography variant="h5" sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
+                    <Box
+                        component="img"
+                        src={mode === 'dark' ? logoLight : logoDark}
+                        alt="Caelia logo"
+                        sx={{ width: { xs: 28, sm: 44 }, height: { xs: 28, sm: 44 }, objectFit: 'contain', alignSelf: 'center' }}
+                    />
+                    <Typography
+                        variant="h5"
+                        sx={(theme) => ({
+                            fontSize: { xs: '1.05rem', sm: '1.3rem' },
+                            lineHeight: 1,
+                            fontFamily: '"Playfair Display", Georgia, "Times New Roman", serif',
+                            fontWeight: 700,
+                            letterSpacing: '0.03em',
+                            ml: { xs: 0.25, sm: 0.5 },
+                            transform: 'translateY(1px)',
+                            backgroundImage: `linear-gradient(90deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
+                            WebkitBackgroundClip: 'text',
+                            WebkitTextFillColor: 'transparent',
+                            textShadow: `0 2px 6px ${theme.palette.mode === 'dark' ? 'rgba(0,0,0,0.6)' : 'rgba(0,0,0,0.04)'}`,
+                            display: 'inline-block'
+                        })}
+                    >
                         Caelia
                     </Typography>
                 </Stack>

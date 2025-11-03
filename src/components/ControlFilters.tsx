@@ -129,11 +129,11 @@ export function ControlFilters({
                                 <Switch
                                     checked={showFavoritesOnly}
                                     onChange={(e) => onFavoritesToggle(e.target.checked)}
-                                    icon={<StarBorderIcon />}
-                                    checkedIcon={<StarIcon />}
+                                    icon={<StarBorderIcon sx={{ color: 'text.secondary' }} />}
+                                    checkedIcon={<StarIcon sx={{ color: 'warning.main' }} />}
                                 />
                             }
-                            label="Alleen favorieten"
+                            label="favorieten"
                             sx={{
                                 ml: { xs: 0, sm: 'auto' },
                                 width: { xs: '100%', sm: 'auto' },
