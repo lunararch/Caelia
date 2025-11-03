@@ -51,7 +51,12 @@ export function useUpdateControl() {
             await queryClient.invalidateQueries({ queryKey: ["control", control.id] })
         }
     })
-    return { updateControl, isPending, isError, error }
+
+    const { mutateAsync: updateControlAsync } = useMutation({
+        mutationFn: (control: Control) => putControl(control)
+    })
+
+    return { updateControl, updateControlAsync, isPending, isError, error }
 }
 
 export function useDeleteControl() {

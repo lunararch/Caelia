@@ -13,6 +13,52 @@ export async function executeAIAction(
     if (!action) {
         throw new Error('Geen actie opgegeven')
     }
+    if (Array.isArray(action)) {
+        const results: string[] = []
+
+        for (const act of action) {
+            if (act.type === 'control' && act.controlIds && act.value) {
+                const controlsToUpdate = controls?.filter(c => act.controlIds?.includes(c.id)) || []
+
+                if (controlsToUpdate.length === 0) {
+                    results.push('Geen controls gevonden voor de gevraagde actie')
+                    continue
+                }
+
+                await Promise.all(
+                    controlsToUpdate.map(control => 
+                        updateControl({
+                            ...control,
+                            waarde: act.value
+                        })
+                    )
+                )
+
+                results.push(
+                    controlsToUpdate.length === 1
+                        ? `${controlsToUpdate[0].naam} succesvol aangepast!`
+                        : `${controlsToUpdate.length} controls succesvol aangepast!`
+                )
+            } else if (act.type === 'scene' && act.sceneId) {
+                const scene = scenes?.find(s => s.id === act.sceneId)
+                if (!scene) {
+                    results.push('Scène niet gevonden')
+                    continue
+                }
+
+                await activateScene(scene)
+                results.push(`Scène "${scene.naam}" succesvol geactiveerd!`)
+            } else if (act.type === 'query') {
+                if (act.response) results.push(act.response)
+            } else {
+                results.push('Onbekend actie type')
+            }
+        }
+
+        await invalidateQueries()
+
+        return results.filter(Boolean).join(' ')
+    }
 
     if (action.type === 'control' && action.controlIds && action.value) {
         const controlsToUpdate = controls?.filter(c => action.controlIds?.includes(c.id)) || []

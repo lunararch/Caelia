@@ -54,18 +54,47 @@ export function ChatMessage({ message }: ChatMessageProps) {
                     </Typography>
                     {message.action && (
                         <Box sx={{ mt: 1 }}>
-                            <Chip
-                                label={
-                                    message.action.type === 'control' 
-                                        ? 'Control aangepast' 
-                                        : message.action.type === 'scene'
-                                        ? 'Scène geactiveerd'
+                            {(() => {
+                                const act = message.action
+
+                                if (Array.isArray(act)) {
+                                    const hasControl = act.some(a => a.type === 'control')
+                                    const hasScene = act.some(a => a.type === 'scene')
+                                    const allQuery = act.every(a => a.type === 'query')
+
+                                    const label = hasControl && hasScene
+                                        ? 'Acties uitgevoerd'
+                                        : hasControl
+                                        ? 'Controls aangepast'
+                                        : hasScene
+                                        ? 'Scènes geactiveerd'
                                         : 'Informatief'
+
+                                    return (
+                                        <Chip
+                                            label={label}
+                                            size="small"
+                                            color={allQuery ? 'default' : 'success'}
+                                            sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
+                                        />
+                                    )
                                 }
-                                size="small"
-                                color={message.action.type === 'query' ? 'default' : 'success'}
-                                sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
-                            />
+
+                                return (
+                                    <Chip
+                                        label={
+                                            act.type === 'control'
+                                                ? 'Control aangepast'
+                                                : act.type === 'scene'
+                                                ? 'Scène geactiveerd'
+                                                : 'Informatief'
+                                        }
+                                        size="small"
+                                        color={act.type === 'query' ? 'default' : 'success'}
+                                        sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
+                                    />
+                                )
+                            })()}
                         </Box>
                     )}
                 </Paper>

@@ -10,17 +10,20 @@ export interface ChatMessage {
     content: string
 }
 
+export interface LLMAction {
+    type: 'control' | 'scene' | 'query' | 'unknown'
+    controlId?: string
+    controlIds?: string[]
+    sceneId?: string
+    value?: any
+    roomName?: string
+    controlType?: string
+    response?: string
+}
+
 export interface LLMResponse {
     response: string
-    action?: {
-        type: 'control' | 'scene' | 'query' | 'unknown'
-        controlId?: string
-        controlIds?: string[]
-        sceneId?: string
-        value?: any
-        roomName?: string
-        controlType?: string
-    }
+    action?: LLMAction | LLMAction[]
 }
 
 export function buildSystemPrompt(
@@ -53,38 +56,53 @@ INSTRUCTIES:
 - Als een gebruiker een scène wil activeren, identificeer de juiste scène
 - Gebruik ALTIJD de exacte ID's uit de lijst hierboven
 - Groepeer controls op basis van type en kamer wanneer "alle" wordt gevraagd
+INSTRUCTIES:
+- Antwoord ALTIJD in het Nederlands
+- Wees vriendelijk en behulpzaam
+- Als een gebruiker een control wil aanpassen, identificeer de juiste control en geef een JSON-object terug
+- Als een gebruiker MEERDERE controls wil aanpassen (bijv. "alle lichten", "alle lampen in de keuken"), gebruik dan controlIds array
+- Als een gebruiker meerdere verschillende acties wil uitvoeren in één verzoek (bijv. lichten aan en temperatuur instellen), retourneer een array van JSON-acties in de volgorde waarin ze moeten worden uitgevoerd
+- Als een gebruiker een scène wil activeren, identificeer de juiste scène
+- Gebruik ALTIJD de exacte ID's uit de lijst hierboven
+- Groepeer controls op basis van type en kamer wanneer "alle" wordt gevraagd
 
 ANTWOORD FORMAT:
-Voor acties, geef een JSON-object terug in deze formats:
+Voor acties, geef EEN JSON-object terug, of wanneer meerdere verschillende acties nodig zijn, geef EEN ARRAY van JSON-acties terug in de gewenste volgorde. Mogelijke formaten:
 
 1. Control aanpassen (enkele control):
 {
-  "action": "control",
-  "controlId": "exacte-id-hier",
-  "value": { "temperature": 22 } of { "on_off": "on", "brightness": 50 } enz.,
-  "response": "Natuurlijke Nederlandse tekst"
+    "action": "control",
+    "controlId": "exacte-id-hier",
+    "value": { "temperature": 22 } of { "on_off": "on", "brightness": 50 } enz.,
+    "response": "Natuurlijke Nederlandse tekst"
 }
 
 2. Meerdere controls aanpassen (bijv. alle lichten in een kamer):
 {
-  "action": "control",
-  "controlIds": ["id1", "id2", "id3"],
-  "value": { "on_off": "off", "brightness": 0 },
-  "response": "Natuurlijke Nederlandse tekst"
+    "action": "control",
+    "controlIds": ["id1", "id2", "id3"],
+    "value": { "on_off": "off", "brightness": 0 },
+    "response": "Natuurlijke Nederlandse tekst"
 }
 
 3. Scène activeren:
 {
-  "action": "scene",
-  "sceneId": "exacte-id-hier",
-  "response": "Natuurlijke Nederlandse tekst"
+    "action": "scene",
+    "sceneId": "exacte-id-hier",
+    "response": "Natuurlijke Nederlandse tekst"
 }
 
 4. Alleen informatie geven (geen actie):
 {
-  "action": "query",
-  "response": "Natuurlijke Nederlandse tekst"
+    "action": "query",
+    "response": "Natuurlijke Nederlandse tekst"
 }
+
+5. Meerdere verschillende acties in één antwoord (voorbeeld array):
+[
+    { "action": "control", "controlIds": ["light-1","light-2"], "value": { "on_off": "on", "brightness": 60 }, "response": "Ik zet de lichten in de keuken op 60%." },
+    { "action": "control", "controlId": "thermostaat-keuken", "value": { "temperature": 23 }, "response": "Ik stel de temperatuur in de keuken in op 23 graden." }
+]
 
 VOORBEELDEN:
 Gebruiker: "Doe de lichten in de woonkamer aan"
@@ -127,10 +145,41 @@ export async function sendChatMessage(
         
         try {
             const parsed = JSON.parse(assistantMessage)
-            
+
+            if (Array.isArray(parsed)) {
+                const actions = parsed.map((p: any) => {
+                    if (p.action === 'control') {
+                        const controlIds = p.controlIds || (p.controlId ? [p.controlId] : [])
+                        return {
+                            type: 'control' as const,
+                            controlIds,
+                            value: p.value,
+                            response: p.response
+                        }
+                    }
+
+                    if (p.action === 'scene') {
+                        return {
+                            type: 'scene' as const,
+                            sceneId: p.sceneId,
+                            response: p.response
+                        }
+                    }
+
+                    return { type: 'query' as const, response: p.response }
+                })
+
+                const combinedResponse = actions.map(a => a.response).filter(Boolean).join(' ')
+
+                return {
+                    response: combinedResponse || assistantMessage,
+                    action: actions
+                }
+            }
+
             if (parsed.action === 'control') {
                 const controlIds = parsed.controlIds || (parsed.controlId ? [parsed.controlId] : [])
-                
+
                 return {
                     response: parsed.response || 'Control wordt aangepast.',
                     action: {

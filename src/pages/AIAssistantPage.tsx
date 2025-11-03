@@ -61,7 +61,7 @@ export function AIAssistantPage() {
     const { controls } = useControls()
     const { scenes } = useScenes()
     const { kamers } = useKamers()
-    const { updateControl } = useUpdateControl()
+    const { updateControlAsync } = useUpdateControl()
 
     useEffect(() => {
         checkLMStudioConnection().then(setLmStudioAvailable)
@@ -131,7 +131,7 @@ export function AIAssistantPage() {
                 controls,
                 scenes,
                 async (control) => {
-                    updateControl(control)
+                    await updateControlAsync(control)
                 },
                 () => queryClient.invalidateQueries({ queryKey: ['controls'] })
             )
@@ -175,7 +175,7 @@ export function AIAssistantPage() {
 
             setMessages(prev => [...prev, assistantMessage])
 
-            if (llmResponse.action && (llmResponse.action.type === 'control' || llmResponse.action.type === 'scene')) {
+            if (llmResponse.action) {
                 await executeAction(llmResponse.action)
             }
         } catch (error: any) {
