@@ -24,6 +24,7 @@ import {
     Select,
     CircularProgress
 } from '@mui/material'
+import QrCodeIcon from '@mui/icons-material/QrCode'
 import AddIcon from '@mui/icons-material/Add'
 import EditIcon from '@mui/icons-material/Edit'
 import ViewListIcon from '@mui/icons-material/ViewList'
@@ -33,6 +34,7 @@ import { ControlCard, getControlIcon, getControlColor } from './ControlCard'
 import { ControlDetailsDialog } from './ControlDetailsDialog'
 import { ControlFormFields } from './ControlFormFields'
 import { ControlFloorplanView, ControlTypeFilter } from './ControlFloorplanView'
+import { generateUpc } from '../utils/controlHelpers'
 
 const controlTypes: { value: ControlType; label: string; icon: React.ReactElement }[] = [
     { value: 'licht', label: 'Licht', icon: getControlIcon('licht') },
@@ -325,15 +327,36 @@ export default function ControlsAdmin({ kamerId, kamerWidth = 100, kamerHeight =
                                 </Select>
                             </FormControl>
 
-                            <TextField
-                                label="UPC Code (13 cijfers)"
-                                value={form.upc}
-                                onChange={e => setForm(f => ({ ...f, upc: e.target.value }))}
-                                required
-                                fullWidth
-                                inputProps={{ maxLength: 13, pattern: '[0-9]{13}' }}
-                                helperText="Voer 13 cijfers in"
-                            />
+                            <Box>
+                                <Typography variant="subtitle2" gutterBottom>
+                                    UPC Code (13 cijfers)
+                                </Typography>
+                                <Stack direction="row" spacing={1} alignItems="center">
+                                    <TextField
+                                        value={form.upc}
+                                        onChange={e => setForm(f => ({ ...f, upc: e.target.value }))}
+                                        required
+                                        fullWidth
+                                        inputProps={{ maxLength: 13, pattern: '[0-9]{13}' }}
+                                        placeholder="Voer 13 cijfers in"
+                                    />
+                                    <Button
+                                        variant="outlined"
+                                        onClick={() => {
+                                            let attempts = 0
+                                            let code = ''
+                                            do {
+                                                code = generateUpc()
+                                                attempts++
+                                            } while (controls && controls.some(c => c.upc === code) && attempts < 5)
+                                            setForm(f => ({ ...f, upc: code }))
+                                        }}
+                                        startIcon={<QrCodeIcon />}
+                                    >
+                                        Genereer
+                                    </Button>
+                                </Stack>
+                            </Box>
 
                             <Box>
                                 <Typography variant="subtitle2" gutterBottom>

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Kamer } from "../model/kamer.ts"
 import { getKamers, getKamer, postKamer, putKamer, deleteKamer as deleteKamerService } from "../services/api/kamerService.ts"
+import { getControls, deleteControl as deleteControlService } from "../services/api/controlService.ts"
 
 export function useKamers(verdiepingId?: string) {
     const { isLoading, isError, data: kamers } = useQuery({
@@ -58,9 +59,18 @@ export function useDeleteKamer() {
     const queryClient = useQueryClient()
 
     const { mutate: deleteKamer, isPending, isError, error } = useMutation({
-        mutationFn: (id: string) => deleteKamerService(id),
+        mutationFn: async (id: string) => {
+            const controls = await getControls(id)
+            
+            if (controls && controls.length > 0) {
+                await Promise.all(controls.map(control => deleteControlService(control.id)))
+            }
+            
+            await deleteKamerService(id)
+        },
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["kamers"] })
+            await queryClient.invalidateQueries({ queryKey: ["controls"] })
         }
     })
     return { deleteKamer, isPending, isError, error }

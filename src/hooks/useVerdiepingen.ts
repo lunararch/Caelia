@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Verdieping } from "../model/verdieping.ts"
 import { getVerdiepingen, getVerdieping, postVerdieping, putVerdieping, deleteVerdieping as deleteVerdiepingService } from "../services/api/verdiepingService.ts"
+import { getKamers, deleteKamer as deleteKamerService } from "../services/api/kamerService.ts"
+import { getControls, deleteControl as deleteControlService } from "../services/api/controlService.ts"
 
 export function useVerdiepingen() {
     const { isLoading, isError, data: verdiepingen } = useQuery({
@@ -56,9 +58,26 @@ export function useDeleteVerdieping() {
     const queryClient = useQueryClient()
 
     const { mutate: deleteVerdieping, isPending, isError, error } = useMutation({
-        mutationFn: (id: string) => deleteVerdiepingService(id),
+        mutationFn: async (id: string) => {
+            const kamers = await getKamers(id)
+            
+            if (kamers && kamers.length > 0) {
+                for (const kamer of kamers) {
+                    const controls = await getControls(kamer.id)
+                    if (controls && controls.length > 0) {
+                        await Promise.all(controls.map(control => deleteControlService(control.id)))
+                    }
+                }
+                
+                await Promise.all(kamers.map(kamer => deleteKamerService(kamer.id)))
+            }
+            
+            await deleteVerdiepingService(id)
+        },
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["verdiepingen"] })
+            await queryClient.invalidateQueries({ queryKey: ["kamers"] })
+            await queryClient.invalidateQueries({ queryKey: ["controls"] })
         }
     })
     return { deleteVerdieping, isPending, isError, error }

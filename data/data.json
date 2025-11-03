@@ -74,7 +74,7 @@
         "temperature": 18
       },
       "waarde": {
-        "temperature": 28
+        "temperature": 23
       }
     },
     {
@@ -163,8 +163,8 @@
         "brightness": 100
       },
       "waarde": {
-        "on_off": "off",
-        "brightness": 0
+        "on_off": "on",
+        "brightness": 100
       }
     },
     {
@@ -304,37 +304,21 @@
       }
     },
     {
-      "id": "878e",
-      "naam": "test",
+      "id": "05cb",
+      "naam": "lamp",
       "type": "licht",
-      "upc": "2352653452521",
-      "kamerId": null,
-      "x": 0,
-      "y": 0,
+      "upc": "4667020873390",
+      "kamerId": "dbeb",
+      "x": 250,
+      "y": 120,
       "omschrijving": "",
       "defaultWaarde": {
-        "on_off": "off",
+        "on_off": "on",
         "brightness": 100
       },
       "waarde": {
-        "on_off": "off",
+        "on_off": "on",
         "brightness": 100
-      }
-    },
-    {
-      "id": "4e4a",
-      "naam": "verwarming",
-      "type": "verwarming",
-      "upc": "2345346567546",
-      "kamerId": null,
-      "x": 0,
-      "y": 0,
-      "omschrijving": "",
-      "defaultWaarde": {
-        "temperature": 16
-      },
-      "waarde": {
-        "temperature": 16
       }
     }
   ],
