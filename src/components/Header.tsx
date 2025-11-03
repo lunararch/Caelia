@@ -48,7 +48,7 @@ export function Header({ onMenuClick }: HeaderProps) {
             position: 'fixed',
             top: 0,
             left: 0,
-            width: '100vw',
+            width: '100%',
             zIndex: 1200,
             bgcolor: 'background.paper',
             boxShadow: 1

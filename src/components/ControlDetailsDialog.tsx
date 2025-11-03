@@ -51,7 +51,7 @@ export function ControlDetailsDialog({ open, control, onClose, onEdit, onDelete 
                     <Divider />
                     
                     <Box>
-                        <Typography variant="subtitle2" color="text.secondary" gutterBottom>Standaardwaarden</Typography>
+                        <Typography variant="subtitle2" color="text.secondary" gutterBottom>Waarden</Typography>
                         {control.type === 'licht' && (
                             <Stack spacing={1}>
                                 <Typography variant="body2">

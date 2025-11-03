@@ -100,6 +100,9 @@ export default function VerdiepingenAdmin({ onChange, onSelect }: VerdiepingenAd
     const handleDelete = (id: string) => {
         deleteVerdieping(id)
         setDetailsDialogOpen(false)
+        if (selectedVerdieping?.id === id) {
+            setSelectedVerdieping(null)
+        }
         onChange?.()
     }
 
@@ -140,12 +143,17 @@ export default function VerdiepingenAdmin({ onChange, onSelect }: VerdiepingenAd
                                     height: '100%',
                                     cursor: 'pointer',
                                     transition: 'transform 0.2s, box-shadow 0.2s',
+                                    border: selectedVerdieping?.id === v.id ? 2 : 0,
+                                    borderColor: 'primary.main',
                                     '&:hover': {
                                         transform: 'translateY(-4px)',
                                         boxShadow: 6
                                     }
                                 }}
-                                onClick={() => onSelect?.(v)}
+                                onClick={() => {
+                                    setSelectedVerdieping(v)
+                                    onSelect?.(v)
+                                }}
                             >
                                 <CardHeader
                                     avatar={<LayersIcon color="primary" />}
@@ -156,6 +164,7 @@ export default function VerdiepingenAdmin({ onChange, onSelect }: VerdiepingenAd
                                             size="small" 
                                             sx={{ mt: 0.5 }}
                                             variant="outlined"
+                                            color="primary"
                                         />
                                     }
                                     action={

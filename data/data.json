@@ -196,7 +196,7 @@
         "locked": false
       },
       "waarde": {
-        "locked": true
+        "locked": false
       }
     },
     {
@@ -301,6 +301,40 @@
       "waarde": {
         "on_off": "off",
         "brightness": 100
+      }
+    },
+    {
+      "id": "878e",
+      "naam": "test",
+      "type": "licht",
+      "upc": "2352653452521",
+      "kamerId": null,
+      "x": 0,
+      "y": 0,
+      "omschrijving": "",
+      "defaultWaarde": {
+        "on_off": "off",
+        "brightness": 100
+      },
+      "waarde": {
+        "on_off": "off",
+        "brightness": 100
+      }
+    },
+    {
+      "id": "4e4a",
+      "naam": "verwarming",
+      "type": "verwarming",
+      "upc": "2345346567546",
+      "kamerId": null,
+      "x": 0,
+      "y": 0,
+      "omschrijving": "",
+      "defaultWaarde": {
+        "temperature": 16
+      },
+      "waarde": {
+        "temperature": 16
       }
     }
   ],
@@ -448,34 +482,6 @@
       "omschrijving": "lamp 3 of 40%",
       "isGlobal": false,
       "createdBy": "Jan Peters"
-    },
-    {
-      "id": "8c66",
-      "naam": "goede muziek",
-      "kamerIds": [
-        "1",
-        "dbeb"
-      ],
-      "controls": [
-        {
-          "controlId": "791e",
-          "waarde": {
-            "volume": 15,
-            "playlist": "electronic"
-          }
-        },
-        {
-          "controlId": "0856",
-          "waarde": {
-            "volume": 15,
-            "playlist": "electronic"
-          }
-        }
-      ],
-      "image": "",
-      "omschrijving": "",
-      "isGlobal": false,
-      "createdBy": "Tim Hofman"
     }
   ],
   "timeslots": [

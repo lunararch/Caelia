@@ -82,6 +82,13 @@ export const theme = createTheme({
                     borderRadius: 12,
                 }
             }
+        },
+        MuiDrawer: {
+            styleOverrides: {
+                paper: {
+                    backgroundImage: 'none',
+                }
+            }
         }
     }
 })

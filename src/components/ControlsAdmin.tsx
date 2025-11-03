@@ -110,11 +110,32 @@ export default function ControlsAdmin({ kamerId, kamerWidth = 100, kamerHeight =
             return
         }
         
+        const submitForm = { ...form }
+
+        if (!editId && submitForm.type === 'deurslot') {
+            const snapOffset = Math.max(8, Math.round(Math.min(kamerWidth, kamerHeight) * 0.02))
+            const leftDist = submitForm.x
+            const rightDist = kamerWidth - submitForm.x
+            const topDist = submitForm.y
+            const bottomDist = kamerHeight - submitForm.y
+            const minDist = Math.min(leftDist, rightDist, topDist, bottomDist)
+
+            if (minDist === leftDist) {
+                submitForm.x = Math.max(0, snapOffset)
+            } else if (minDist === rightDist) {
+                submitForm.x = Math.max(0, kamerWidth - snapOffset)
+            } else if (minDist === topDist) {
+                submitForm.y = Math.max(0, snapOffset)
+            } else {
+                submitForm.y = Math.max(0, kamerHeight - snapOffset)
+            }
+        }
+
         if (editId) {
-            updateControl({ id: editId, ...form })
+            updateControl({ id: editId, ...submitForm })
             setEditId(null)
         } else {
-            addControl(form)
+            addControl(submitForm)
         }
         resetForm()
         setFormDialogOpen(false)
