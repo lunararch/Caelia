@@ -74,7 +74,7 @@
         "temperature": 18
       },
       "waarde": {
-        "temperature": 23
+        "temperature": 18
       }
     },
     {
@@ -91,8 +91,8 @@
         "playlist": "pop"
       },
       "waarde": {
-        "playlist": "classic",
-        "volume": 13
+        "volume": 20,
+        "playlist": "electronic"
       }
     },
     {
@@ -110,7 +110,7 @@
       },
       "waarde": {
         "on_off": "on",
-        "brightness": 100
+        "brightness": 50
       }
     },
     {
@@ -128,7 +128,7 @@
       },
       "waarde": {
         "on_off": "on",
-        "brightness": 100
+        "brightness": 50
       }
     },
     {
@@ -146,7 +146,7 @@
       },
       "waarde": {
         "on_off": "on",
-        "brightness": 100
+        "brightness": 44
       }
     },
     {
@@ -164,7 +164,7 @@
       },
       "waarde": {
         "on_off": "on",
-        "brightness": 100
+        "brightness": 62
       }
     },
     {
@@ -180,7 +180,7 @@
         "locked": false
       },
       "waarde": {
-        "locked": true
+        "locked": false
       }
     },
     {
@@ -214,7 +214,7 @@
       },
       "waarde": {
         "on_off": "on",
-        "brightness": 15
+        "brightness": 40
       }
     },
     {
@@ -230,7 +230,7 @@
         "temperature": 17
       },
       "waarde": {
-        "temperature": 22
+        "temperature": 17
       }
     },
     {
@@ -264,7 +264,7 @@
         "temperature": 16
       },
       "waarde": {
-        "temperature": 15
+        "temperature": 16
       }
     },
     {
@@ -396,7 +396,7 @@
     },
     {
       "id": "d4d1",
-      "naam": "comfy movie scene test",
+      "naam": "Gezellig onder een deken",
       "kamerIds": [
         "dbeb"
       ],
@@ -409,16 +409,16 @@
           }
         },
         {
-          "controlId": "26ed",
-          "waarde": {
-            "temperature": 22
-          }
-        },
-        {
           "controlId": "0856",
           "waarde": {
             "volume": 20,
             "playlist": "classic"
+          }
+        },
+        {
+          "controlId": "26ed",
+          "waarde": {
+            "temperature": 17
           }
         }
       ],
@@ -427,45 +427,23 @@
       "isGlobal": true
     },
     {
-      "id": "e44d",
-      "naam": "personal scene",
+      "id": "72a2",
+      "naam": "Zithoek",
       "kamerIds": [
-        "1"
+        "f1da"
       ],
       "controls": [
         {
-          "controlId": "8c00",
+          "controlId": "c877",
           "waarde": {
-            "on_off": "on",
-            "brightness": 28
-          }
-        },
-        {
-          "controlId": "f26d",
-          "waarde": {
-            "on_off": "on",
-            "brightness": 27
-          }
-        },
-        {
-          "controlId": "9689",
-          "waarde": {
-            "on_off": "on",
-            "brightness": 26
-          }
-        },
-        {
-          "controlId": "550c",
-          "waarde": {
-            "on_off": "on",
-            "brightness": 29
+            "temperature": 30
           }
         }
       ],
       "image": "",
-      "omschrijving": "lamp 3 of 40%",
+      "omschrijving": "",
       "isGlobal": false,
-      "createdBy": "Jan Peters"
+      "createdBy": "Tim Hofman"
     }
   ],
   "timeslots": [
